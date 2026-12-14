@@ -1,0 +1,8 @@
+# The version a release checks and a tag names: scripts/release/check.sh picks the root Cargo.toml.
+format: versions/0
+parts:
+  - id: release
+    kind: package
+    scheme: semver
+    source: {file: Cargo.toml, key: package.version}
+    paths: [Cargo.toml, CHANGELOG.md]
