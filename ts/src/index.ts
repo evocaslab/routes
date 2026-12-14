@@ -18,6 +18,10 @@ export interface Route {
   readonly method: Method;
   /** For example `/api/v1/items/{id}`; `{*rest}` takes a tail that may hold `/`. */
   readonly path: string;
+  /** Open to anyone. Set `public` or `permission`; the check is `Table.withoutAccess`, the server enforces it. */
+  readonly public?: true;
+  /** The permission a caller needs, a name from the app's catalogue. */
+  readonly permission?: string;
 }
 
 /** The values for the placeholders of a route. Numbers are written in decimal. */
@@ -243,6 +247,13 @@ export class Table<const R extends readonly Route[] = readonly Route[]> {
 
   get(name: string): Route | undefined {
     return this.byName.get(name);
+  }
+
+  /** The routes that are neither public nor guarded by a permission of `catalogue` (a test expects none). */
+  withoutAccess(catalogue: readonly string[]): string[] {
+    return this.routes
+      .filter((route) => !route.public && (route.permission === undefined || !catalogue.includes(route.permission)))
+      .map((route) => route.name);
   }
 
   /** The path of a named route, from the app root (no prefix, no origin). */
