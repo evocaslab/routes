@@ -1,4 +1,4 @@
-//! Built-in practice tests: what every consumer gets by upgrading (HQ practices/shared-libraries.md, rule 8).
+//! Built-in practice tests: what every consumer gets by upgrading (the org's shared-libraries practice, rule 8).
 
 use routes::{Base, Method, Route, RouteError, Table};
 
