@@ -1,0 +1,39 @@
+[package]
+# Registry name carries the umbrella prefix; the import name stays `routes` ([lib] below). Consumers depend through an
+# alias key: `routes = { git = "...", tag = "...", package = "evocaslab-routes" }`.
+name = "evocaslab-routes"
+version = "0.1.0"
+edition = "2024"
+# MSRV: raising it is a breaking change for consumers, note it in CHANGELOG.md.
+rust-version = "1.85"
+description = "evocaslab routes: one registry of named routes for Rust web apps, with a TypeScript twin"
+repository = "https://github.com/evocaslab/routes"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+# Not on crates.io: `cargo publish` is refused; delivery is a git tag (HQ practices/shared-libraries.md).
+publish = false
+
+[lib]
+name = "routes"
+
+# Document every cargo feature here, one comment line each, and what it pulls in.
+[features]
+default = []
+
+[dependencies]
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+
+# Less debug info in dev and test builds: line tables for our crate (backtraces keep file:line), none for
+# dependencies (HQ practices/rust-build-times.md).
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

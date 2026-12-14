@@ -1,0 +1,6 @@
+id: t3
+kind: component
+name: "T3 CI (draft only)"
+tags: [tier, final]
+lane: Main
+description: "Not enabled: the workflows wait in .github/workflow-drafts/."

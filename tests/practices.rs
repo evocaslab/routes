@@ -1,0 +1,164 @@
+//! Built-in practice tests: what every consumer gets by upgrading (HQ practices/shared-libraries.md, rule 8).
+
+use routes::{Base, Method, Route, RouteError, Table};
+
+const ROUTES: Table = Table::new(&[
+    Route::new("health", Method::Get, "/-/api/v1/health"),
+    Route::new("item", Method::Get, "/-/api/v1/items/{id}"),
+    Route::new(
+        "member",
+        Method::Delete,
+        "/-/api/v1/groups/{id}/members/{user_id}",
+    ),
+    Route::new("files", Method::Get, "/-/api/v1/files/{*path}"),
+]);
+
+const DUP: Table = Table::new(&[
+    Route::new("a", Method::Get, "/a"),
+    Route::new("a", Method::Post, "/b"),
+]);
+
+#[test]
+fn a_path_without_parameters_is_the_template() {
+    assert_eq!(
+        ROUTES.path("health", &[]),
+        Ok("/-/api/v1/health".to_owned())
+    );
+}
+
+#[test]
+fn values_are_percent_encoded_and_cannot_escape_their_segment() {
+    assert_eq!(
+        ROUTES.path("item", &[("id", "a/b?c#d e")]),
+        Ok("/-/api/v1/items/a%2Fb%3Fc%23d%20e".to_owned())
+    );
+    assert_eq!(
+        ROUTES.path("item", &[("id", "é")]),
+        Ok("/-/api/v1/items/%C3%A9".to_owned())
+    );
+}
+
+#[test]
+fn a_wildcard_tail_keeps_its_slashes() {
+    assert_eq!(
+        ROUTES.path("files", &[("path", "a b/c.txt")]),
+        Ok("/-/api/v1/files/a%20b/c.txt".to_owned())
+    );
+}
+
+#[test]
+fn several_parameters_fill_in_any_order() {
+    assert_eq!(
+        ROUTES.path("member", &[("user_id", "7"), ("id", "3")]),
+        Ok("/-/api/v1/groups/3/members/7".to_owned())
+    );
+}
+
+#[test]
+fn wrong_input_is_an_error_not_a_panic() {
+    assert_eq!(
+        ROUTES.path("nope", &[]),
+        Err(RouteError::UnknownRoute("nope".to_owned()))
+    );
+    assert_eq!(
+        ROUTES.path("item", &[]),
+        Err(RouteError::MissingParam("id".to_owned()))
+    );
+    assert_eq!(
+        ROUTES.path("item", &[("id", "1"), ("idd", "2")]),
+        Err(RouteError::UnusedParam("idd".to_owned()))
+    );
+    assert!(matches!(
+        Route::new("x", Method::Get, "/a/{").build(&[]),
+        Err(RouteError::BadTemplate(_))
+    ));
+    assert!(matches!(
+        Route::new("x", Method::Get, "/a/{}").build(&[]),
+        Err(RouteError::BadTemplate(_))
+    ));
+}
+
+#[test]
+fn a_dot_segment_is_refused() {
+    let item = |id| ROUTES.path("item", &[("id", id)]);
+    let files = |path| ROUTES.path("files", &[("path", path)]);
+    for id in [".", ".."] {
+        assert!(matches!(item(id), Err(RouteError::DotSegment(_))), "{id}");
+    }
+    for path in ["..", "../x", "a/../b", "a/.", "./a"] {
+        assert!(
+            matches!(files(path), Err(RouteError::DotSegment(_))),
+            "{path}"
+        );
+    }
+    assert!(matches!(
+        Route::new("x", Method::Get, "/a/.{ext}").build(&[("ext", ".")]),
+        Err(RouteError::DotSegment(_))
+    ));
+    // Dots inside a longer segment are ordinary characters.
+    assert_eq!(item("..."), Ok("/-/api/v1/items/...".to_owned()));
+    assert_eq!(
+        files("a/.env/b..c"),
+        Ok("/-/api/v1/files/a/.env/b..c".to_owned())
+    );
+}
+
+#[test]
+fn a_base_prefix_and_origin_are_joined_once() {
+    let mounted = Base::parse("/app/").unwrap();
+    assert_eq!(
+        ROUTES.href(&mounted, "item", &[("id", "1")]).unwrap(),
+        "/app/-/api/v1/items/1"
+    );
+    let public = Base::parse("https://x.example.com").unwrap();
+    assert_eq!(
+        ROUTES.href(&public, "health", &[]).unwrap(),
+        "https://x.example.com/-/api/v1/health"
+    );
+    let both = Base::parse("https://x.example.com/app").unwrap();
+    assert_eq!(
+        ROUTES.href(&both, "health", &[]).unwrap(),
+        "https://x.example.com/app/-/api/v1/health"
+    );
+    assert_eq!(
+        ROUTES
+            .href(&Base::parse("/").unwrap(), "health", &[])
+            .unwrap(),
+        "/-/api/v1/health"
+    );
+    assert_eq!(
+        ROUTES.href(&Base::root(), "health", &[]).unwrap(),
+        "/-/api/v1/health"
+    );
+}
+
+#[test]
+fn a_bad_base_is_refused() {
+    for text in [
+        "",
+        "app",
+        "ftp://x",
+        "https://",
+        "//evil.example",
+        "/a?b",
+        "https://x/#f",
+    ] {
+        assert!(
+            matches!(Base::parse(text), Err(RouteError::BadBase(_))),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn the_registry_has_no_duplicate_names() {
+    assert_eq!(ROUTES.duplicate_names(), Vec::<&str>::new());
+    assert_eq!(DUP.duplicate_names(), vec!["a"]);
+}
+
+#[test]
+fn lookup_and_method() {
+    let route = ROUTES.get("member").unwrap();
+    assert_eq!(route.method.as_str(), "DELETE");
+    assert!(ROUTES.get("missing").is_none());
+}

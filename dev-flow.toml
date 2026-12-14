@@ -1,0 +1,4 @@
+# This repo's development flow (HQ practices/dev-flow.md, "dev-flow.toml").
+
+# A library: released by an annotated tag vX.Y.Z (`just release <version>`), consumed by that tag.
+kind = "library"

@@ -1,0 +1,2 @@
+# pnpm settings (HQ practices/supply-chain-security.md): a 7-day cooldown on new releases.
+minimumReleaseAge: 10080

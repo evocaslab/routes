@@ -1,0 +1,26 @@
+# Copy to scripts/quality/url-literals.toml in the consumer repo, next to a copy of check_url_literals.py.
+# First run: `scripts/quality/check_url_literals.py --lower` records the current counts as the baseline; afterwards it
+# only lowers. The gate runs `scripts/quality/check_url_literals.py --against origin/main`.
+
+# A quoted string that starts with one of these is a path literal.
+roots = ["/-/", "/api/", "-/api/"]
+
+# suffixes = [".rs", ".ts", ".vue", ".js"]
+# baseline = "scripts/quality/url-literals.baseline"
+
+# Files that may spell paths; each needs a reason.
+[[exclude]]
+pattern = '^src/routes\.rs$'
+reason = "the Rust registry: the one place paths are spelled"
+
+[[exclude]]
+pattern = '^web/src/api/paths\.ts$'
+reason = "the web registry"
+
+[[exclude]]
+pattern = '(^|/)tests/|\.(spec|test)\.ts$'
+reason = "tests pin the public contract with literal paths"
+
+[[exclude]]
+pattern = '(^|/)(node_modules|target)/|\.d\.ts$|(^|/)generated/'
+reason = "generated or vendored files"
