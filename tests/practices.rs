@@ -184,6 +184,17 @@ fn a_host_header_never_decides_where_a_link_points() {
 }
 
 #[test]
+fn a_route_without_access_or_with_an_unknown_permission_is_reported() {
+    const GUARDED: Table = Table::new(&[
+        Route::new("a", Method::Get, "/a").public(),
+        Route::new("b", Method::Get, "/b").permission("items.read"),
+        Route::new("c", Method::Get, "/c").permission("typo"),
+        Route::new("d", Method::Get, "/d"),
+    ]);
+    assert_eq!(GUARDED.without_access(&["items.read"]), ["c", "d"]);
+}
+
+#[test]
 fn a_bad_base_is_refused() {
     for text in [
         "",

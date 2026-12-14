@@ -56,6 +56,20 @@ segment by segment from the left: fixed text, then text mixed with a placeholder
 equal ones keep the declaration order. The method is not looked at. TypeScript has the same: `table.match(path)` (the
 `name` narrows the `params` type), `table.isCurrent(path, name)` and `base.strip(path)`.
 
+### Who may call a route
+
+Say it on the route, and test that no route is left out; a route-by-role test reads the same field.
+
+```rust
+Route::new("health", Method::Get, "/health").public(),
+Route::new("items", Method::Get, "/items").permission("items.read"),
+
+assert!(ROUTES.without_access(&CATALOGUE).is_empty());   // TypeScript: table.withoutAccess(catalogue)
+```
+
+This protects nothing by itself: the server enforces each permission. The TypeScript export carries the field; leave
+routes the browser should not list out with `to_typescript_where`.
+
 ### The public address
 
 Links made with no request (invites, mail, jobs) need a configured address, because behind a proxy the `Host` header

@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { Base, RouteError, Table, buildPath, createApiUrl, originFromLocation, type Route } from "../src/index";
 
+describe("withoutAccess", () => {
+  it("names the routes with no access or an unknown permission", () => {
+    const guarded = new Table([
+      { name: "a", method: "GET", path: "/a", public: true },
+      { name: "b", method: "GET", path: "/b", permission: "items.read" },
+      { name: "c", method: "GET", path: "/c", permission: "typo" },
+      { name: "d", method: "GET", path: "/d" },
+    ]);
+    expect(guarded.withoutAccess(["items.read"])).toEqual(["c", "d"]);
+  });
+});
+
 describe("originFromLocation", () => {
   it("joins with a base path without a double slash", () => {
     const origin = originFromLocation({ protocol: "https:", host: "example.com:8443" });

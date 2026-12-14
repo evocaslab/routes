@@ -136,6 +136,19 @@ impl fmt::Display for RouteError {
 
 impl std::error::Error for RouteError {}
 
+/// Who may call a route: what a route-by-role permission test is generated from. The crate checks nothing at run
+/// time; the server still has to protect every route.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Access {
+    /// Not said yet: [`Table::without_access`] reports it.
+    #[default]
+    Unset,
+    /// Anyone, signed in or not.
+    Public,
+    /// Callers that hold this permission, a name from the app's catalogue.
+    Permission(&'static str),
+}
+
 /// One named route: a method and a path template from the app root.
 ///
 /// Build it with [`Route::new`]: the struct is `#[non_exhaustive]`, so a later version can add a field without
@@ -149,13 +162,45 @@ pub struct Route {
     pub method: Method,
     /// The path template, e.g. `/api/v1/items/{id}`; `{*rest}` takes a tail that may hold `/`.
     pub path: &'static str,
+    /// Who may call it; [`Route::public`] or [`Route::permission`] says it.
+    pub access: Access,
 }
 
 impl Route {
     /// A route; `const`, so a [`Table`] can be a `const` or `static`.
     #[must_use]
     pub const fn new(name: &'static str, method: Method, path: &'static str) -> Self {
-        Self { name, method, path }
+        Self {
+            name,
+            method,
+            path,
+            access: Access::Unset,
+        }
+    }
+
+    /// The same route, open to anyone.
+    #[must_use]
+    pub const fn public(mut self) -> Self {
+        self.access = Access::Public;
+        self
+    }
+
+    /// The same route, for callers that hold `permission`.
+    ///
+    /// ```
+    /// use routes::{Method, Route, Table};
+    ///
+    /// const ROUTES: Table = Table::new(&[
+    ///     Route::new("health", Method::Get, "/health").public(),
+    ///     Route::new("items", Method::Get, "/items").permission("items.read"),
+    /// ]);
+    /// // The test an app keeps: every route says who may call it, with a permission that exists.
+    /// assert!(ROUTES.without_access(&["items.read"]).is_empty());
+    /// ```
+    #[must_use]
+    pub const fn permission(mut self, permission: &'static str) -> Self {
+        self.access = Access::Permission(permission);
+        self
     }
 
     /// Build the path, percent-encoding each value.
@@ -264,6 +309,20 @@ impl Table {
         Ok(base.join(&self.path(name, params)?))
     }
 
+    /// The routes that are neither public nor guarded by a permission of `catalogue` (a test asserts this is empty).
+    #[must_use]
+    pub fn without_access(&self, catalogue: &[&str]) -> Vec<&'static str> {
+        self.routes
+            .iter()
+            .filter(|route| match route.access {
+                Access::Public => false,
+                Access::Permission(permission) => !catalogue.contains(&permission),
+                Access::Unset => true,
+            })
+            .map(|route| route.name)
+            .collect()
+    }
+
     /// The table as a TypeScript module, so the TypeScript package loads the same routes and keeps their names and
     /// parameters as types: `export const ROUTES = [...] as const;`. Commit the output and compare it in a test.
     #[must_use]
@@ -281,9 +340,14 @@ impl Table {
         );
         for route in self.routes.iter().filter(|route| keep(route)) {
             // Writing to a String cannot fail. Rust's debug escapes are valid in a TypeScript string.
+            let access = match route.access {
+                Access::Unset => String::new(),
+                Access::Public => ", public: true".to_owned(),
+                Access::Permission(permission) => format!(", permission: {permission:?}"),
+            };
             let _ = writeln!(
                 out,
-                "  {{ name: {:?}, method: \"{}\", path: {:?} }},",
+                "  {{ name: {:?}, method: \"{}\", path: {:?}{access} }},",
                 route.name,
                 route.method.as_str(),
                 route.path
