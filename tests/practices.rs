@@ -79,6 +79,32 @@ fn wrong_input_is_an_error_not_a_panic() {
 }
 
 #[test]
+fn a_parameter_given_twice_is_named_as_such() {
+    assert_eq!(
+        ROUTES.path("item", &[("id", "1"), ("id", "2")]),
+        Err(RouteError::DuplicateParam("id".to_owned()))
+    );
+}
+
+#[test]
+fn the_checked_macros_build_the_same_paths() {
+    let id = 3_u64;
+    assert_eq!(
+        routes::path!(ROUTES, "member", user_id = "7", id = id),
+        ROUTES.path("member", &[("user_id", "7"), ("id", "3")])
+    );
+    assert_eq!(
+        routes::path!(ROUTES, "files", path = "a b/c.txt"),
+        ROUTES.path("files", &[("path", "a b/c.txt")])
+    );
+    assert_eq!(
+        routes::path!(ROUTES, "item", id = ".."),
+        ROUTES.path("item", &[("id", "..")])
+    );
+    assert_eq!(routes::path!(ROUTES, "health"), ROUTES.path("health", &[]));
+}
+
+#[test]
 fn a_dot_segment_is_refused() {
     let item = |id| ROUTES.path("item", &[("id", id)]);
     let files = |path| ROUTES.path("files", &[("path", path)]);

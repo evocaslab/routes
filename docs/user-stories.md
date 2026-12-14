@@ -17,6 +17,8 @@ same expected strings; the origin resolver is the backlog item `B-261211-origin-
 | US-5 | apply an app prefix and origin in one place | web app | built |
 | US-6 | refuse a bad base URL at start | web app | built |
 | US-7 | catch a duplicate route name in a test | web app | built |
+| US-8 | have a wrong name or parameter refused when the code is built | web app | built |
+| US-9 | declare the table once for the server and the web front end | web app | built |
 
 ## US-1: declare every route once and ask for it by name
 
@@ -128,4 +130,36 @@ accept:
     test: the_registry_has_no_duplicate_names
 proof:
   cmd: cargo test --all-features --locked --test practices
+```
+
+## US-8: have a wrong name or parameter refused when the code is built
+
+```yaml
+schema: 1
+id: US-8
+actor: web app
+goal: have a wrong name or parameter refused when the code is built
+why: so that a broken link cannot reach a user
+status: built
+accept:
+  - gwt: Given a const table, when code asks path! for a name or parameter the table lacks, then it does not compile.
+    test: the_checked_macros_build_the_same_paths
+proof:
+  cmd: cargo test --all-features --locked
+```
+
+## US-9: declare the table once for the server and the web front end
+
+```yaml
+schema: 1
+id: US-9
+actor: web app
+goal: declare the table once for the server and the web front end
+why: so that the two cannot drift
+status: built
+accept:
+  - gwt: Given a Rust table, when it is exported to TypeScript, then the committed file equals the export.
+    test: the_typescript_export_is_current
+proof:
+  cmd: cargo test --all-features --locked --test shared
 ```

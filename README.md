@@ -9,13 +9,13 @@ A git dependency pinned to a tag, never a branch (`Cargo.lock` records the commi
 
 ```toml
 [dependencies]
-routes = { git = "https://github.com/evocaslab/routes", tag = "v0.1.0", package = "evocaslab-routes" }
+routes = { git = "https://github.com/evocaslab/routes", tag = "v0.2.0", package = "evocaslab-routes" }
 ```
 
 The TypeScript package installs from the same tag (pnpm):
 
 ```bash
-pnpm add "github:evocaslab/routes#v0.1.0&path:/ts"
+pnpm add "github:evocaslab/routes#v0.2.0&path:/ts"
 ```
 
 ## Use
@@ -35,11 +35,48 @@ assert_eq!(ROUTES.href(&base, "item", &[("id", "1")])?, "https://example.com/app
 # Ok::<(), routes::RouteError>(())
 ```
 
-`{*rest}` takes a tail that keeps its `/`. Every value is percent-encoded; a missing, unused or unknown name is a
-`RouteError`, never a panic, and so is a path that would hold a `.` or `..` segment. `Table::routes()` lists the table for registering with the router; `duplicate_names()`
-is for a test.
+`{*rest}` takes a tail that keeps its `/`. Every value is percent-encoded; a missing, unused, repeated or unknown name
+is a `RouteError`, never a panic, and so is a path that would hold a `.` or `..` segment. `Table::routes()` lists the
+table; `duplicate_names()` is for a test. `routes::with_query(&url, &[("next", "/a?b=1")])` appends an encoded query.
 
 More in `examples/` (`cargo run --example links`) and `cargo doc --open`.
+
+### Checked at compile time
+
+For a `const` table and a name written in the code, the macros check the name and the parameters when the code is
+compiled (`cargo check` is enough). The methods above stay for names known only at run time.
+
+```rust
+let path = routes::path!(ROUTES, "item", id = user_id)?;          // Result<String, RouteError>
+let link = routes::href!(ROUTES, &base, "item", id = user_id)?;   // the same, with the base
+const ITEM: &str = routes::template!(ROUTES, "item");             // "/api/v1/items/{id}"
+```
+
+```text
+error[E0080]: evaluation panicked: routes: unknown route name
+  |
+  |     let _ = routes::path!(ROUTES, "itme", id = 1);
+```
+
+The other messages are `a path parameter is missing`, `the route has no such path parameter`,
+`a path parameter is given more than once` and `bad path template`. A value can still be refused at run time (a `.` or
+`..` segment), so `path!` returns a `Result`.
+
+### Routers and `OpenAPI`
+
+Templates are [axum](https://docs.rs/axum) 0.8 path syntax, and `template!` is an expression, so the table stays the
+only place a path is written:
+
+```rust
+let app = Router::new().route(routes::template!(ROUTES, "item"), get(item));
+
+#[utoipa::path(get, path = routes::template!(ROUTES, "item"), params(("id" = u64, Path)), responses((status = 200)))]
+async fn item() {}
+```
+
+routes has no dependency on either. With utoipa (6) an expression in `path = ...` carries no placeholder names, so
+list them in `params(...)`. To check a table against an `openapi.json` from any generator, compare the `METHOD path`
+sets in a test: [examples/openapi.rs](examples/openapi.rs) has both (`cargo test --example openapi`).
 
 ## TypeScript package
 
@@ -54,8 +91,23 @@ const apiUrl = createApiUrl(table, import.meta.env.BASE_URL); // "/app/" or "htt
 apiUrl("item", { id: "a b" }); // "/app/api/v1/items/a%20b"
 ```
 
-A wrong name or parameter set, or a `.` or `..` segment, throws `RouteError`. Check the package with
-`cd ts && pnpm install && pnpm typecheck && pnpm test`; `just q-check` does not run it yet.
+A wrong name or parameter set, or a `.` or `..` segment, throws `RouteError`. For a table written inline in
+`new Table([...])` or declared `as const`, the type checker refuses them too:
+
+```ts
+apiUrl("itme", { id: 1 });
+// error TS2345: Argument of type '"itme"' is not assignable to parameter of type '"item"'.
+apiUrl("item", { idd: 1 });
+// error TS2353: Object literal may only specify known properties, and 'idd' does not exist in type ...
+```
+
+A table typed `readonly Route[]` (or `Table` without a type argument) takes any string. `withQuery(url, params)`
+appends an encoded query.
+
+One table for both languages: `ROUTES.to_typescript()` in Rust returns a module `export const ROUTES = [...] as const`;
+write it to a file in the web app, keep it current with a test that compares the file with the call, and pass it to
+`new Table(ROUTES)`. The shared cases both test suites run are in [fixtures/](fixtures/). `just q-check` runs the
+TypeScript type check and tests (needs Node and pnpm).
 
 ## URL-literal ratchet
 
@@ -91,8 +143,8 @@ A fix needed in the library is a branch here and a new patch release, never a `[
 ```bash
 just setup-all   # tools, hooks (needs rustup; cargo-deny, cargo-semver-checks via `cargo install --locked`)
 just q-fast      # edit loop
-just q-check     # full gate: fmt, clippy -D warnings, doc, tests, cargo-deny, script checks
-just release 0.2.0        # on a clean main with a green gate: tag v0.2.0 (add `push` to push it)
+just q-check     # full gate: fmt, clippy -D warnings, doc, tests, cargo-deny, TypeScript, script checks
+just release 0.3.0        # on a clean main with a green gate: tag v0.3.0 (add `push` to push it)
 ```
 
 ## Needs
@@ -108,7 +160,10 @@ Generated from `needs.yaml` (`needs render`).
 | `just` (tool) | develop, test, release | required | every command is a recipe |
 | `prek` (tool) | develop | required | runs the gate hooks (.pre-commit-config.yaml) |
 | `gh` (tool) | develop, release | required | pull requests, issues and the template clones |
-| `node` (tool) | develop | optional | the markdownlint hook runs on Node |
+| `node` (tool) | develop, test | required | the TypeScript package's type check and tests (and the markdownlint hook) |
+| `pnpm` (tool) | develop, test | required | installs the TypeScript package's dev dependencies from the lockfile |
+| `cargo` (tool) | develop, test, release | required | builds and tests the crate (rustup takes the toolchain from rust-toolchain.toml) |
+| `index.crates.io,static.crates.io,registry.npmjs.org` (network) | develop, test, release | required | dev-dependencies of the crate and the TypeScript package are fetched on first use |
 | `tmux` (tool) | develop | optional | hosts the Claude Code sessions (just cc-1) |
 | `claude` (tool) | develop | optional | Claude Code is the agent that works in this repo |
 | `pypi.org,files.pythonhosted.org,github.com` (network) | develop, test, release | required | uv sync and the hook repos are fetched on first use; later runs work offline |

@@ -1,0 +1,46 @@
+{
+  "routes": [
+    { "name": "health", "method": "GET", "path": "/-/api/v1/health" },
+    { "name": "item", "method": "GET", "path": "/-/api/v1/items/{id}" },
+    { "name": "member", "method": "DELETE", "path": "/-/api/v1/groups/{id}/members/{user_id}" },
+    { "name": "files", "method": "GET", "path": "/-/api/v1/files/{*path}" },
+    { "name": "stray", "method": "GET", "path": "/a}" },
+    { "name": "open", "method": "GET", "path": "/a/{" },
+    { "name": "empty", "method": "GET", "path": "/a/{}" },
+    { "name": "nested", "method": "GET", "path": "/a/{b{c}" }
+  ],
+  "paths": [
+    { "route": "health", "params": [], "path": "/-/api/v1/health" },
+    { "route": "item", "params": [["id", "a/b?c#d e"]], "path": "/-/api/v1/items/a%2Fb%3Fc%23d%20e" },
+    { "route": "item", "params": [["id", "é"]], "path": "/-/api/v1/items/%C3%A9" },
+    { "route": "item", "params": [["id", "a(b)*'!~{}"]], "path": "/-/api/v1/items/a%28b%29%2A%27%21~%7B%7D" },
+    { "route": "item", "params": [["id", "..."]], "path": "/-/api/v1/items/..." },
+    { "route": "member", "params": [["user_id", "7"], ["id", "3"]], "path": "/-/api/v1/groups/3/members/7" },
+    { "route": "files", "params": [["path", "a b/.env/c..txt"]], "path": "/-/api/v1/files/a%20b/.env/c..txt" }
+  ],
+  "errors": [
+    { "route": "nope", "params": [], "kind": "unknown-route" },
+    { "route": "item", "params": [], "kind": "missing-param" },
+    { "route": "item", "params": [["id", "1"], ["idd", "2"]], "kind": "unused-param" },
+    { "route": "stray", "params": [], "kind": "bad-template" },
+    { "route": "open", "params": [], "kind": "bad-template" },
+    { "route": "empty", "params": [], "kind": "bad-template" },
+    { "route": "nested", "params": [["c", "1"]], "kind": "bad-template" },
+    { "route": "item", "params": [["id", "."]], "kind": "dot-segment" },
+    { "route": "item", "params": [["id", ".."]], "kind": "dot-segment" },
+    { "route": "files", "params": [["path", "a/../b"]], "kind": "dot-segment" },
+    { "route": "files", "params": [["path", "./a"]], "kind": "dot-segment" }
+  ],
+  "queries": [
+    { "url": "/login", "params": [], "result": "/login" },
+    { "url": "/login", "params": [["next", "/items?a=1"], ["lang", "uk"]], "result": "/login?next=%2Fitems%3Fa%3D1&lang=uk" },
+    { "url": "https://example.com/s?q=1", "params": [["é k", "a+b&c"]], "result": "https://example.com/s?q=1&%C3%A9%20k=a%2Bb%26c" }
+  ],
+  "bases": [
+    { "base": "/", "url": "/-/api/v1/health" },
+    { "base": "/app/", "url": "/app/-/api/v1/health" },
+    { "base": "https://x.example.com", "url": "https://x.example.com/-/api/v1/health" },
+    { "base": "https://x.example.com/app", "url": "https://x.example.com/app/-/api/v1/health" }
+  ],
+  "badBases": ["", "app", "ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f"]
+}
