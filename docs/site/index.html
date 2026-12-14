@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>routes</title>
+<meta name="description" content="Named routes for Rust web services: one registry of paths, a builder and a literal-count ratchet.">
+<meta property="og:title" content="routes">
+<meta property="og:description" content="Named routes for Rust web services: one registry of paths, a builder and a literal-count ratchet.">
+<link rel="canonical" href="https://docs.evocaslab.com/routes/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<nav aria-label="Sections">
+<a href="https://docs.evocaslab.com/">evocaslab docs</a>
+<a href="#install">Install</a>
+<a href="#run">First run</a>
+<a href="#tasks">By task</a>
+<a href="#reference">Reference</a>
+<a href="https://github.com/evocaslab/routes">Source</a>
+</nav>
+</header>
+<main>
+<h1>routes</h1>
+<p>Declare every URL of a Rust web app once, by name, and build each link, with its prefix and origin, in one place.
+A TypeScript twin does the same for Vue and Vite apps.</p>
+
+<h2 id="install">Install</h2>
+<p>Rust 1.85 or newer. A git dependency pinned to a tag; the library is not on crates.io.</p>
+<pre><code>[dependencies]
+routes = { git = "https://github.com/evocaslab/routes", tag = "v0.1.0", package = "evocaslab-routes" }</code></pre>
+<p>TypeScript (pnpm; the package is not on npm):</p>
+<pre><code>pnpm add "github:evocaslab/routes#v0.1.0&amp;path:/ts"</code></pre>
+
+<h2 id="run">First run</h2>
+<pre><code>use routes::{Base, Method, Route, Table};
+
+const ROUTES: Table = Table::new(&amp;[Route::new("item", Method::Get, "/api/v1/items/{id}")]);
+
+fn main() -&gt; Result&lt;(), routes::RouteError&gt; {
+    let base = Base::parse("https://example.com/app/")?;
+    println!("{}", ROUTES.href(&amp;base, "item", &amp;[("id", "a b")])?);
+    Ok(())
+}</code></pre>
+<p>It prints:</p>
+<pre><code>https://example.com/app/api/v1/items/a%20b</code></pre>
+<p class="small">The same program is <code>examples/links.rs</code>: <code>cargo run --example links</code> in a clone.</p>
+
+<h2 id="tasks">By task</h2>
+<h3 id="path">Build a path for a request inside the app</h3>
+<pre><code>ROUTES.path("item", &amp;[("id", "a b")])?  // "/api/v1/items/a%20b"</code></pre>
+<h3 id="link">Build a link under a prefix or another origin</h3>
+<pre><code>let base = Base::parse("https://example.com/app/")?;
+ROUTES.href(&amp;base, "item", &amp;[("id", "1")])?  // "https://example.com/app/api/v1/items/1"</code></pre>
+<h3 id="duplicates">Catch a repeated route name in a test</h3>
+<pre><code>assert!(ROUTES.duplicate_names().is_empty());</code></pre>
+<h3 id="typescript">Build the same links in a web client</h3>
+<pre><code>const table = new Table([{ name: "item", method: "GET", path: "/api/v1/items/{id}" }]);
+const apiUrl = createApiUrl(table, import.meta.env.BASE_URL);
+apiUrl("item", { id: "a b" });  // "/app/api/v1/items/a%20b" when BASE_URL is "/app/"</code></pre>
+
+<h2 id="reference">Reference</h2>
+<ul>
+<li><code>{name}</code> takes one segment; <code>{*rest}</code> takes a tail that keeps its <code>/</code>.</li>
+<li>Every value is percent-encoded, so it cannot leave its segment.</li>
+<li>A missing, unused or unknown name is a <code>RouteError</code>, never a panic. So is a path that would hold a
+<code>.</code> or <code>..</code> segment.</li>
+<li><code>Table::routes()</code> lists the table, to register each route with the router.</li>
+<li>A script in the repository counts quoted path literals outside the registry, so the count only goes down
+(<a href="https://github.com/evocaslab/routes#url-literal-ratchet">URL-literal ratchet</a>).</li>
+</ul>
+<p>API docs for the version you pinned, in your own project: <code>cargo doc --open -p evocaslab-routes</code>.</p>
+</main>
+<footer>
+<p class="small">Dual licensed under MIT or Apache-2.0, at your option.
+<a href="https://github.com/evocaslab/routes/blob/main/SECURITY.md">Security policy</a>,
+<a href="https://github.com/evocaslab/routes/blob/main/CHANGELOG.md">changelog</a>,
+<a href="https://github.com/evocaslab/routes/releases">releases</a>,
+<a href="llms.txt">llms.txt</a>.</p>
+</footer>
+</body>
+</html>

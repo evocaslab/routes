@@ -1,6 +1,6 @@
 id: t3
 kind: component
-name: "T3 CI (draft only)"
+name: "T3 CI (not a tier here)"
 tags: [tier, final]
 lane: Main
-description: "Not enabled: the workflows wait in .github/workflow-drafts/."
+description: "No tier of its own: after a push to main GitHub runs check.yml (the gate) and pages.yml (the docs site)."
