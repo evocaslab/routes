@@ -1,7 +1,7 @@
 //! The public address of an app: what links made with no request start with, and which request origins are its own.
 
 use std::fmt;
-use std::net::{IpAddr, Ipv6Addr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use crate::Base;
 
@@ -99,14 +99,17 @@ impl Origin {
         // An unreadable line stays the last one (as an empty text), so it cannot hand over to an earlier line.
         let last = |name| {
             let line = values(name).into_iter().last()?;
-            let text = std::str::from_utf8(line).unwrap_or_default();
-            Some(text.rsplit(',').next().unwrap_or_default().trim())
+            Some(std::str::from_utf8(line).unwrap_or_default().trim())
         };
         // A dual-stack listener sees an IPv4 proxy as `::ffff:a.b.c.d`.
         let proxied = trusted_proxies
             .iter()
             .any(|proxy| proxy.to_canonical() == peer.to_canonical());
-        let forwarded = |name| if proxied { last(name) } else { None };
+        // Forwarded headers are lists a proxy appends to; `Host` is one value, so a comma there stays and is refused.
+        let forwarded = |name| {
+            let line = if proxied { last(name) } else { None };
+            line.map(|line| line.rsplit(',').next().unwrap_or_default().trim())
+        };
         let host = forwarded("x-forwarded-host").or_else(|| last("host"))?;
         // A slash would read as a path.
         if host.contains('/') {
@@ -360,6 +363,14 @@ fn host_and_port(authority: &str) -> Result<(String, Option<u16>), OriginError> 
                     .all(|b| b.is_ascii_alphanumeric() || b == b'-')
         };
         if host.split('.').any(bad_label) {
+            return Err(bad);
+        }
+        // A browser reads a host that ends in a number as IPv4 (`127.1` is `127.0.0.1`): take the dotted form only.
+        let last_label = host.rsplit('.').next().unwrap_or_default();
+        let numeric = last_label.bytes().all(|b| b.is_ascii_digit())
+            || last_label.starts_with("0x")
+            || last_label.starts_with("0X");
+        if numeric && host.parse::<Ipv4Addr>().is_err() {
             return Err(bad);
         }
         (host.to_ascii_lowercase(), port)

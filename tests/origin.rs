@@ -73,6 +73,10 @@ fn a_bad_address_is_refused() {
         "https://[]",
         "https://[::1]x",
         "https://::1",
+        "https://127.1",
+        "https://0x7f.0.0.1",
+        "https://127.0.0.01",
+        "https://app.123",
     ] {
         assert_eq!(
             PublicUrl::parse(text, Http::Any),
@@ -196,6 +200,7 @@ fn headers_that_are_no_origin_name_nothing() {
         &[("host", b"a.example.org/path")],
         &[("host", b"a.example.org/")],
         &[("host", b"user@a.example.org")],
+        &[("host", b"evil.test, a.example.org")],
         &[("host", b"a.example.org"), ("x-forwarded-proto", b"ftp")],
         &[("host", b"a.example.org"), ("x-forwarded-proto", b"http")],
     ];
@@ -203,7 +208,7 @@ fn headers_that_are_no_origin_name_nothing() {
         assert_eq!(named(PROXY, headers, Http::LocalOnly), None, "{headers:?}");
     }
     assert_eq!(
-        named(PROXY, cases[5], Http::Any).as_deref(),
+        named(PROXY, cases[6], Http::Any).as_deref(),
         Some("http://a.example.org")
     );
 }
