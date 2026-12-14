@@ -87,7 +87,7 @@ def test_a_template_literal_on_a_listed_prefix_counts(tmp_path: Path) -> None:
 def test_rust_test_modules_are_not_counted(tmp_path: Path) -> None:
     source = """const A: &str = "/api/a";
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
+#[rustfmt::skip]
 mod tests {
     fn f() {
         g("/api/b");
