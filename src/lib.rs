@@ -12,6 +12,9 @@
 //!
 //! The reverse direction is [`Table::match_path`]: from a path to the route and its decoded parameters.
 //!
+//! For the public address itself there are [`PublicUrl`] (a strict origin and base path), [`Origin::of_request`]
+//! (forwarded headers from trusted proxies only) and [`OriginSet`] (one main address and its aliases).
+//!
 //! # Checked at compile time
 //!
 //! For a `const` [`Table`], [`path!`], [`href!`] and [`template!`] check the route name and the parameter names
@@ -47,8 +50,10 @@
 #![deny(missing_docs)]
 
 mod matching;
+mod origin;
 
 pub use matching::Matched;
+pub use origin::{Http, Origin, OriginError, OriginSet, PublicUrl};
 
 use std::fmt::{self, Write as _};
 

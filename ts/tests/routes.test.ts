@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { Base, RouteError, Table, buildPath, createApiUrl, type Route } from "../src/index";
+import { Base, RouteError, Table, buildPath, createApiUrl, originFromLocation, type Route } from "../src/index";
+
+describe("originFromLocation", () => {
+  it("joins with a base path without a double slash", () => {
+    const origin = originFromLocation({ protocol: "https:", host: "example.com:8443" });
+    expect(Base.parse(`${origin}/app/`).join("/items")).toBe("https://example.com:8443/app/items");
+  });
+
+  it("refuses a page with no web origin", () => {
+    expect(() => originFromLocation({ protocol: "file:", host: "" })).toThrow(RouteError);
+  });
+});
 
 const ROUTES: readonly Route[] = [
   { name: "health", method: "GET", path: "/-/api/v1/health" },

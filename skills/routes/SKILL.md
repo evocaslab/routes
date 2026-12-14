@@ -34,6 +34,9 @@ package") and the crate docs are the reference.
 7. To go from a path to a route (a current menu item, a link to read), use `match_path` / `is_current` (TypeScript
    `match` / `isCurrent`) after `base.strip(pathname)`; do not write a second parser.
 
+8. For the app's own public address (invite links, mail, `Origin` checks) use `PublicUrl`, `OriginSet` and
+   `Origin::of_request` (README "The public address"); never build a link from a `Host` header.
+
 ## Rules
 
 - Do not copy routes' code into the app and do not patch it with `[patch]`: a fix is a new routes release.
