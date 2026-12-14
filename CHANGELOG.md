@@ -14,6 +14,9 @@ no change.
 
 ### Added
 
+- Path matching: `Table::match_path` (TypeScript `match`) gives the route and its decoded parameters, `is_current`
+  (`isCurrent`) marks the current page, `Base::strip` takes the prefix and origin off.
+- `Table::to_typescript_where`: an export without the routes the browser should not list (not authorization).
 - `path!`, `href!` and `template!`: an unknown route name or a missing, extra or repeated path parameter is a compile
   error. No new dependency.
 - TypeScript: route names and path parameters are checked by the type checker for tables known at compile time.
@@ -26,6 +29,8 @@ no change.
 
 - A parameter given twice is `RouteError::DuplicateParam` (it was `UnusedParam`).
 - A stray or nested brace in a template is `RouteError::BadTemplate` in both languages.
+- The manifests no longer forbid publishing: `evocaslab-routes` (library `routes`) and `@evocaslab/routes` each carry
+  their license files. This release is delivered as a git tag; nothing is on crates.io or npm yet.
 
 ## [0.1.0] - 2026-12-14
 

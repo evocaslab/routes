@@ -19,6 +19,19 @@ const DUP: Table = Table::new(&[
 ]);
 
 #[test]
+fn a_path_is_matched_back_to_its_route_and_never_through_dot_segments() {
+    let found = ROUTES.match_path("/-/api/v1/items/a%2Fb").unwrap();
+    assert_eq!((found.route.name, found.param("id")), ("item", Some("a/b")));
+    for path in [
+        "/-/api/v1/items/..",
+        "/-/api/v1/items/%2E%2E",
+        "/-/api/v1/files/a/%2e/b",
+    ] {
+        assert_eq!(ROUTES.match_path(path), None, "{path}");
+    }
+}
+
+#[test]
 fn a_path_without_parameters_is_the_template() {
     assert_eq!(
         ROUTES.path("health", &[]),

@@ -45,6 +45,48 @@ describe("shared fixtures", () => {
   });
 });
 
+describe("matching", () => {
+  const { routes, paths, current, strips } = cases.matching;
+  const matching = new Table(routes.map(({ name, path }): Route => ({ name, path, method: "GET" })));
+
+  it("matches like Rust", () => {
+    for (const { path, route, params: values } of paths) {
+      const found = matching.match(path);
+      expect(found?.name ?? null, path).toBe(route);
+      expect(found?.params ?? {}, path).toEqual(values);
+    }
+    for (const { path, route, current: expected } of current) {
+      expect(matching.isCurrent(path, route), `${path} ${route}`).toBe(expected);
+    }
+    for (const { base, path, result } of strips) {
+      expect(Base.parse(base).strip(path) ?? null, `${base} ${path}`).toBe(result);
+    }
+  });
+
+  it("matches a built path back to its route and values", () => {
+    for (const { route, params: rows, path } of cases.paths) {
+      const found = table.match(path);
+      expect(found?.name, path).toBe(route);
+      expect(found?.params, path).toEqual(params(rows));
+    }
+  });
+
+  it("types the parameters by the matched name", () => {
+    const found = table.match("/-/api/v1/groups/3/members/7");
+    expect(found?.name).toBe("member");
+    if (found?.name === "member") {
+      const ids: string[] = [found.params.id, found.params.user_id];
+      expect(ids).toEqual(["3", "7"]);
+      // @ts-expect-error the route has no such parameter
+      expect(found.params.idd).toBeUndefined();
+    }
+    // @ts-expect-error unknown route name
+    expect(table.isCurrent("/-/api/v1/health", "nope")).toBe(false);
+    const dynamic: Table = table;
+    expect(dynamic.match("/-/api/v1/health")?.name).toBe("health");
+  });
+});
+
 describe("types", () => {
   it("accepts the right names and parameters", () => {
     expect(table.path("member", { id: 3, user_id: 7 })).toBe("/-/api/v1/groups/3/members/7");

@@ -101,6 +101,72 @@ fn queries_and_bases_are_as_the_fixture_says() {
     }
 }
 
+/// The fixture's matching table (only the method `GET` matters here: matching does not look at it).
+fn matching_table(matching: &Value) -> Table {
+    let routes: Vec<Route> = list(matching, "routes")
+        .iter()
+        .map(|route| {
+            let name: &'static str = text(&route["name"]).to_owned().leak();
+            let path: &'static str = text(&route["path"]).to_owned().leak();
+            Route::new(name, Method::Get, path)
+        })
+        .collect();
+    Table::new(routes.leak())
+}
+
+#[test]
+fn paths_are_matched_as_the_fixture_says() {
+    let cases = cases();
+    let matching = &cases["matching"];
+    let table = matching_table(matching);
+    for case in list(matching, "paths") {
+        let got = table.match_path(text(&case["path"]));
+        assert_eq!(
+            got.as_ref().map(|matched| matched.route.name),
+            case["route"].as_str(),
+            "{case}"
+        );
+        let params: serde_json::Map<String, Value> = got
+            .iter()
+            .flat_map(|matched| &matched.params)
+            .map(|(name, value)| ((*name).to_owned(), Value::from(value.as_str())))
+            .collect();
+        assert_eq!(Value::from(params), case["params"], "{case}");
+    }
+    for case in list(matching, "current") {
+        let got = table.is_current(text(&case["path"]), text(&case["route"]));
+        assert_eq!(Some(got), case["current"].as_bool(), "{case}");
+    }
+    for case in list(matching, "strips") {
+        let base = Base::parse(text(&case["base"])).unwrap();
+        assert_eq!(
+            base.strip(text(&case["path"])),
+            case["result"].as_str(),
+            "{case}"
+        );
+    }
+}
+
+#[test]
+fn a_built_path_matches_back_to_its_route_and_values() {
+    let cases = cases();
+    for case in list(&cases, "paths") {
+        let name = text(&case["route"]);
+        let matched = ROUTES.match_path(text(&case["path"])).unwrap();
+        assert_eq!(matched.route.name, name, "{case}");
+        for (key, value) in pairs(case) {
+            assert_eq!(matched.param(key), Some(value), "{case}");
+        }
+    }
+}
+
+#[test]
+fn an_export_can_leave_routes_out() {
+    let exported = ROUTES.to_typescript_where(|route| route.method == Method::Get);
+    assert!(exported.contains("\"health\""));
+    assert!(!exported.contains("\"member\""));
+}
+
 /// The recipe for an app: a golden test that keeps the web copy of the table current.
 #[test]
 fn the_typescript_export_is_current() {
