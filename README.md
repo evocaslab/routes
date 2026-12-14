@@ -1,6 +1,6 @@
 # routes
 
-evocaslab shared Rust library. Rules for libraries: HQ
+evocaslab shared Rust library. Docs: <https://docs.evocaslab.com/routes/>. Rules for libraries: HQ
 [shared-libraries](https://github.com/evocaslab/hq/blob/main/practices/shared-libraries.md).
 
 ## Install
