@@ -154,8 +154,7 @@ apply yet. Start from the stubs `docs/runbook.md` and `docs/incidents/`.
   a new volume or database gets its entry in the same change.
 - Releases and versions ([HQ page](https://github.com/evocaslab/hq/blob/main/practices/releases-and-versions.md)):
   cut from a green `main` by a recipe, never by hand; `just release-check` (`scripts/release/check.sh`) fails when
-  the tag differs from the pyproject version, the tree is dirty or the tag exists (point it at the released
-  package's pyproject); SemVer for packages; release notes from `docs/changelog/`; publishing and promoting to
+  the tag differs from the root `Cargo.toml` version, the tree is dirty or the tag exists; SemVer for packages; release notes from `docs/changelog/`; publishing and promoting to
   production are the maintainer's steps; a service keeps the previous release and pre-migration backup for rollback.
 
 ## Library
