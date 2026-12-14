@@ -37,6 +37,10 @@ package") and the crate docs are the reference.
 8. For the app's own public address (invite links, mail, `Origin` checks) use `PublicUrl`, `OriginSet` and
    `Origin::of_request` (README "The public address"); never build a link from a `Host` header.
 
+9. In a server, keep the three tests of README "Contract and drift tests" (`drift`, `probes`, `unannounced`). When you
+   remove, rename or move a released route, write a changelog entry that says "breaking" and names it in backticks;
+   do not rewrite `routes.released` to silence the test.
+
 ## Rules
 
 - Do not copy routes' code into the app and do not patch it with `[patch]`: a fix is a new routes release.

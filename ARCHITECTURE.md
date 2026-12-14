@@ -31,6 +31,8 @@ Nothing here runs by itself: each package is compiled or bundled into the app th
 
 - `src/lib.rs`: the crate (`Route`, `Table`, `Base`, `Method`, `RouteError`, the compile-time macros and their `const`
   checks); it knows no web framework.
+- `src/contract.rs`: what a service's tests ask a table (drift against what it serves, probe paths, breaking changes
+  against the released table); no I/O, the test passes the text in.
 - `src/origin.rs`: the public address (`PublicUrl`, `Origin`, `OriginSet`) and the origin of a request, with forwarded
   headers from trusted proxies only; the app stores the addresses.
 - `ts/src/index.ts`: the TypeScript twin; the same encoding and the same refusals, with names and parameters typed.

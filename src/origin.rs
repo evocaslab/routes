@@ -284,6 +284,35 @@ impl OriginSet {
         self.main.as_ref()
     }
 
+    /// `path` on every address, the main one first, each link once: what an OAuth provider takes as redirect URIs.
+    /// The same path on [`OriginSet::main`] is the link for a mail, so the two come from one list.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`PublicUrl::link`].
+    ///
+    /// ```
+    /// use routes::{Http, OriginSet, PublicUrl};
+    ///
+    /// let url = |text| PublicUrl::parse(text, Http::LocalOnly);
+    /// let set = OriginSet::new(Some(url("https://example.org")?), [url("https://alias.example.org/app")?]);
+    /// assert_eq!(
+    ///     set.links("/auth/callback")?,
+    ///     ["https://example.org/auth/callback", "https://alias.example.org/app/auth/callback"]
+    /// );
+    /// # Ok::<(), routes::OriginError>(())
+    /// ```
+    pub fn links(&self, path: &str) -> Result<Vec<String>, OriginError> {
+        let mut links = Vec::new();
+        for url in self.main.iter().chain(&self.aliases) {
+            let link = url.link(path)?;
+            if !links.contains(&link) {
+                links.push(link);
+            }
+        }
+        Ok(links)
+    }
+
     /// The configured address at this origin, the main one first.
     #[must_use]
     pub fn find(&self, origin: &Origin) -> Option<&PublicUrl> {
