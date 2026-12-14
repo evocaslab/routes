@@ -21,8 +21,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `Table::snapshot`, `Table::breaking_changes` and `Table::unannounced`: a removed, renamed, moved or newly guarded
   route fails a test until a changelog entry marked "Breaking" names it. New error `RouteError::BadSnapshot`.
 - `OriginSet::links`: one path on every address, for OAuth redirect URIs.
+- `Route::path_under`: a template below a prefix, for a nested router.
+- `Table::to_typescript_as`: the export under another constant name.
 
 ### Changed
+
+- TypeScript: `createApiUrl(table, "")` builds paths from the root instead of throwing.
 
 - URL-literal ratchet: `#[cfg(test)]` modules in `.rs` files are not counted. After copying the new script, run
   `--lower` once.

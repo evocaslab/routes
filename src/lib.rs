@@ -213,6 +213,26 @@ impl Route {
         self
     }
 
+    /// The template below `prefix`, for a router mounted there (axum's `nest`): `None` when the route is not under it.
+    /// `prefix` is whole segments, with or without a trailing `/`.
+    ///
+    /// ```
+    /// use routes::{Method, Route};
+    ///
+    /// const ITEM: Route = Route::new("item", Method::Get, "/api/v1/items/{id}");
+    /// assert_eq!(ITEM.path_under("/api/v1"), Some("/items/{id}"));
+    /// assert_eq!(ITEM.path_under("/api/v1/items/{id}"), Some("/"));
+    /// assert_eq!(ITEM.path_under("/api/v"), None);
+    /// ```
+    #[must_use]
+    pub fn path_under(&self, prefix: &str) -> Option<&'static str> {
+        let rest = self.path.strip_prefix(prefix.trim_end_matches('/'))?;
+        match rest {
+            "" => Some("/"),
+            _ => rest.starts_with('/').then_some(rest),
+        }
+    }
+
     /// Build the path, percent-encoding each value.
     ///
     /// # Errors
@@ -344,9 +364,16 @@ impl Table {
     /// This is not authorization: the server still has to protect every route.
     #[must_use]
     pub fn to_typescript_where(self, keep: impl Fn(&Route) -> bool) -> String {
-        let mut out = String::from(
+        self.to_typescript_as("ROUTES", keep)
+    }
+
+    /// [`Table::to_typescript_where`] under another constant name, so two tables can share a TypeScript file or
+    /// project. `constant` must be a TypeScript identifier; it is written as given.
+    #[must_use]
+    pub fn to_typescript_as(self, constant: &str, keep: impl Fn(&Route) -> bool) -> String {
+        let mut out = format!(
             "// Generated from the Rust route table (routes::Table::to_typescript). Do not edit.\n\
-             export const ROUTES = [\n",
+             export const {constant} = [\n",
         );
         for route in self.routes.iter().filter(|route| keep(route)) {
             // Writing to a String cannot fail. Rust's debug escapes are valid in a TypeScript string.

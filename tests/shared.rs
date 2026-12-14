@@ -178,6 +178,31 @@ fn an_export_says_who_may_call_a_route() {
     assert!(exported.contains(r#"path: "/b", permission: "items.read" },"#));
 }
 
+#[test]
+fn an_export_can_have_another_constant_name() {
+    let exported = ROUTES.to_typescript_as("ADMIN_ROUTES", |_| true);
+    assert!(exported.contains("\nexport const ADMIN_ROUTES = [\n"));
+    assert_eq!(
+        exported.replace("ADMIN_ROUTES", "ROUTES"),
+        ROUTES.to_typescript()
+    );
+}
+
+#[test]
+fn a_template_below_a_nest_prefix_is_whole_segments() {
+    let item = ROUTES.get("item").unwrap();
+    for (prefix, rest) in [
+        ("", Some("/-/api/v1/items/{id}")),
+        ("/", Some("/-/api/v1/items/{id}")),
+        ("/-/api/v1", Some("/items/{id}")),
+        ("/-/api/v1/", Some("/items/{id}")),
+        ("/-/api/v", None),
+        ("/other", None),
+    ] {
+        assert_eq!(item.path_under(prefix), rest, "{prefix}");
+    }
+}
+
 /// The recipe for an app: a golden test that keeps the web copy of the table current.
 #[test]
 fn the_typescript_export_is_current() {

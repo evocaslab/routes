@@ -116,4 +116,8 @@ describe("Table and apiUrl", () => {
     expect(apiUrl("item", { id: "x y" })).toBe("https://example.com/app/-/api/v1/items/x%20y");
     expect(apiUrl("health")).toBe("https://example.com/app/-/api/v1/health");
   });
+
+  it("takes an empty base URL as the root", () => {
+    expect(createApiUrl(table, "")("health")).toBe("/-/api/v1/health");
+  });
 });

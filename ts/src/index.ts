@@ -313,8 +313,8 @@ export class Table<const R extends readonly Route[] = readonly Route[]> {
   }
 }
 
-/** Create the one function an app calls: `apiUrl(name, params)`, the base URL coming from config. */
+/** Create the one function an app calls: `apiUrl(name, params)`, the base URL from config (empty: the root). */
 export function createApiUrl<const R extends readonly Route[]>(table: Table<R>, baseUrl: string): ApiUrl<R> {
-  const base = Base.parse(baseUrl);
+  const base = Base.parse(baseUrl === "" ? "/" : baseUrl);
   return (name, ...args) => table.href(base, name, ...args);
 }
