@@ -13,6 +13,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `Origin::of_request`: the origin a request was made to; forwarded headers are read from trusted proxies only.
 - `OriginSet`: a main address and aliases, with the configured one for a request and an `Origin` header check.
 - TypeScript: `originFromLocation()`.
+- URL-literal ratchet: a `prefixes` key counts template literals such as `` `${API}items` ``.
+
+### Changed
+
+- URL-literal ratchet: `#[cfg(test)]` modules in `.rs` files are not counted. After copying the new script, run
+  `--lower` once.
 
 ## [0.2.0] - 2026-12-14
 

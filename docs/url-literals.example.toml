@@ -5,7 +5,10 @@
 # A quoted string that starts with one of these is a path literal.
 roots = ["/-/", "/api/", "-/api/"]
 
-# suffixes = [".rs", ".ts", ".vue", ".js"]
+# Variables that hold a path root: `${API}items` in a template literal counts too.
+# prefixes = ["API"]
+
+# suffixes =[".rs", ".ts", ".vue", ".js"]
 # baseline = "scripts/quality/url-literals.baseline"
 
 # Files that may spell paths; each needs a reason.
