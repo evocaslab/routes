@@ -1,5 +1,6 @@
 # The gate on every push to main, pull request and merge-queue group: `just q-check` (fixers, cargo fmt, clippy, doc,
-# test, cargo deny, then the script checks), the same as on a dev machine. Runs on a GitHub-hosted runner only.
+# test, cargo deny, the TypeScript type check and tests, then the script checks), the same as on a dev machine. Runs on
+# a GitHub-hosted runner only.
 # Actions are pinned by full commit SHA (Dependabot updates the pin and the version comment together).
 name: check
 
@@ -34,6 +35,12 @@ jobs:
       - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # v2.90.10
         with:
           tool: just,cargo-deny
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.21.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
       - name: Install the script tooling
         run: uv sync --all-groups --locked
       - name: Run the gate

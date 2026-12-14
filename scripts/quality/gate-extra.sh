@@ -15,4 +15,8 @@ extra_stages() {
     stage cargo-test cargo test --all-features --locked
     stage cargo-deny cargo deny check
   fi
+  # The TypeScript twin: the type check also proves the `@ts-expect-error` lines, the tests run the shared fixtures.
+  stage ts-install pnpm --dir ts install --frozen-lockfile
+  stage ts-typecheck pnpm --dir ts typecheck
+  stage ts-test pnpm --dir ts test
 }

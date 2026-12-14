@@ -8,7 +8,22 @@
 //! A built path never holds a `.` or `..` segment, which a client or proxy would resolve to another route:
 //! such a value is a [`RouteError::DotSegment`].
 //!
-//! Nothing here panics: a wrong name or parameter set is a [`RouteError`].
+//! Nothing here panics at run time: a wrong name or parameter set is a [`RouteError`].
+//!
+//! # Checked at compile time
+//!
+//! For a `const` [`Table`], [`path!`], [`href!`] and [`template!`] check the route name and the parameter names
+//! while the code compiles (also under `cargo check`). The methods stay for tables and names known only at run time.
+//!
+//! ```
+//! use routes::{Method, Route, Table};
+//!
+//! const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/api/v1/items/{id}")]);
+//!
+//! assert_eq!(routes::path!(ROUTES, "item", id = 7)?, "/api/v1/items/7");
+//! assert_eq!(routes::template!(ROUTES, "item"), "/api/v1/items/{id}");
+//! # Ok::<(), routes::RouteError>(())
+//! ```
 //!
 //! ```
 //! use routes::{Base, Method, Route, Table};
@@ -77,8 +92,10 @@ pub enum RouteError {
     MissingParam(String),
     /// The caller gave a value the template has no placeholder for (a typo would otherwise vanish).
     UnusedParam(String),
-    /// The template has an unclosed or empty `{}` placeholder.
+    /// The template has an unclosed, stray or empty `{}` brace.
     BadTemplate(String),
+    /// The caller gave two values for one parameter.
+    DuplicateParam(String),
     /// The base is not an absolute path (`/x`) or an `http(s)://host[/x]` URL.
     BadBase(String),
     /// The built path of this template would hold a `.` or `..` segment.
@@ -92,6 +109,9 @@ impl fmt::Display for RouteError {
             Self::MissingParam(name) => write!(f, "missing value for path parameter `{name}`"),
             Self::UnusedParam(name) => write!(f, "the route has no path parameter `{name}`"),
             Self::BadTemplate(path) => write!(f, "bad path template `{path}`"),
+            Self::DuplicateParam(name) => {
+                write!(f, "path parameter `{name}` is given more than once")
+            }
             Self::BadBase(base) => write!(
                 f,
                 "bad base `{base}`: want `/prefix` or `http(s)://host/prefix`"
@@ -132,14 +152,22 @@ impl Route {
     /// # Errors
     ///
     /// [`RouteError::MissingParam`] when a placeholder has no value, [`RouteError::UnusedParam`] when a value has
-    /// no placeholder, [`RouteError::BadTemplate`] when the template is malformed, [`RouteError::DotSegment`]
-    /// when the path would hold a `.` or `..` segment.
+    /// no placeholder, [`RouteError::DuplicateParam`] when a name is given twice, [`RouteError::BadTemplate`] when
+    /// the template is malformed, [`RouteError::DotSegment`] when the path would hold a `.` or `..` segment.
     pub fn build(&self, params: &[(&str, &str)]) -> Result<String, RouteError> {
         let bad = || RouteError::BadTemplate(self.path.to_owned());
+        for (i, (key, _)) in params.iter().enumerate() {
+            if params.iter().take(i).any(|(earlier, _)| earlier == key) {
+                return Err(RouteError::DuplicateParam((*key).to_owned()));
+            }
+        }
         let mut out = String::with_capacity(self.path.len());
         let mut used = vec![false; params.len()];
         let mut rest = self.path;
         while let Some(open) = rest.find('{') {
+            if rest[..open].contains('}') {
+                return Err(bad());
+            }
             out.push_str(&rest[..open]);
             let after = &rest[open + 1..];
             let close = after.find('}').ok_or_else(bad)?;
@@ -147,7 +175,7 @@ impl Route {
             let (name, keep_slash) = token
                 .strip_prefix('*')
                 .map_or((token, false), |n| (n, true));
-            if name.is_empty() {
+            if name.is_empty() || name.contains('{') {
                 return Err(bad());
             }
             let index = params.iter().position(|(key, _)| *key == name);
@@ -159,6 +187,9 @@ impl Route {
             }
             encode_into(&mut out, value, keep_slash);
             rest = &after[close + 1..];
+        }
+        if rest.contains('}') {
+            return Err(bad());
         }
         out.push_str(rest);
         if let Some(((name, _), _)) = params.iter().zip(&used).find(|(_, was_used)| !**was_used) {
@@ -220,6 +251,28 @@ impl Table {
         params: &[(&str, &str)],
     ) -> Result<String, RouteError> {
         Ok(base.join(&self.path(name, params)?))
+    }
+
+    /// The table as a TypeScript module, so the TypeScript package loads the same routes and keeps their names and
+    /// parameters as types: `export const ROUTES = [...] as const;`. Commit the output and compare it in a test.
+    #[must_use]
+    pub fn to_typescript(self) -> String {
+        let mut out = String::from(
+            "// Generated from the Rust route table (routes::Table::to_typescript). Do not edit.\n\
+             export const ROUTES = [\n",
+        );
+        for route in self.routes {
+            // Writing to a String cannot fail. Rust's debug escapes are valid in a TypeScript string.
+            let _ = writeln!(
+                out,
+                "  {{ name: {:?}, method: \"{}\", path: {:?} }},",
+                route.name,
+                route.method.as_str(),
+                route.path
+            );
+        }
+        out.push_str("] as const;\n");
+        out
     }
 
     /// Names that appear more than once (a registry bug; a test asserts this is empty).
@@ -298,7 +351,235 @@ impl Base {
     }
 }
 
-/// Percent-encode `value` into `out`: unreserved characters stay, everything else becomes `%XX` per UTF-8 byte;
+/// Append a query string to a path or link: each key and value percent-encoded, `?` first, `&` when the URL
+/// already has a query. No pairs, no change. The URL must not have a `#` fragment.
+///
+/// ```
+/// let link = routes::with_query("/login", &[("next", "/items?a=1"), ("lang", "uk")]);
+/// assert_eq!(link, "/login?next=%2Fitems%3Fa%3D1&lang=uk");
+/// ```
+#[must_use]
+pub fn with_query(url: &str, pairs: &[(&str, &str)]) -> String {
+    let mut out = url.to_owned();
+    let mut separator = if url.contains('?') { '&' } else { '?' };
+    for (key, value) in pairs {
+        out.push(separator);
+        encode_into(&mut out, key, false);
+        out.push('=');
+        encode_into(&mut out, value, false);
+        separator = '&';
+    }
+    out
+}
+
+/// The path of a named route of a `const` [`Table`], with the name and the parameter names checked at compile time.
+///
+/// `path!(TABLE, "name", param = value, ...)` gives `Result<String, RouteError>`; a value is anything with
+/// `Display`. The only error left for run time is [`RouteError::DotSegment`]. Parameters may come in any order.
+///
+/// ```
+/// use routes::{Method, Route, Table};
+/// const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// assert_eq!(routes::path!(ROUTES, "item", id = 7).as_deref(), Ok("/items/7"));
+/// ```
+///
+/// An unknown route name does not compile:
+///
+/// ```compile_fail,E0080
+/// # use routes::{Method, Route, Table};
+/// # const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let _ = routes::path!(ROUTES, "itme", id = 7);
+/// ```
+///
+/// Nor does a missing parameter:
+///
+/// ```compile_fail,E0080
+/// # use routes::{Method, Route, Table};
+/// # const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let _ = routes::path!(ROUTES, "item");
+/// ```
+///
+/// Nor a misspelt or extra one:
+///
+/// ```compile_fail,E0080
+/// # use routes::{Method, Route, Table};
+/// # const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let _ = routes::path!(ROUTES, "item", id = 7, idd = 8);
+/// ```
+///
+/// Nor one given twice:
+///
+/// ```compile_fail,E0080
+/// # use routes::{Method, Route, Table};
+/// # const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let _ = routes::path!(ROUTES, "item", id = 7, id = 8);
+/// ```
+///
+/// Nor a route whose template is malformed:
+///
+/// ```compile_fail,E0080
+/// # use routes::{Method, Route, Table};
+/// const BAD: Table = Table::new(&[Route::new("x", Method::Get, "/a/{")]);
+/// let _ = routes::path!(BAD, "x");
+/// ```
+#[macro_export]
+macro_rules! path {
+    ($table:expr, $name:expr $(, $key:ident = $value:expr)* $(,)?) => {{
+        const _: () = $crate::__private::check(&$table, $name, &[$(::core::stringify!($key)),*]);
+        $table.path(
+            $name,
+            &[$((::core::stringify!($key), &*::std::string::ToString::to_string(&$value))),*],
+        )
+    }};
+}
+
+/// The link of a named route (the [`Base`] origin and prefix, then the path), checked like [`path!`].
+///
+/// ```
+/// use routes::{Base, Method, Route, Table};
+/// const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let base = Base::parse("https://example.com/app/")?;
+/// assert_eq!(routes::href!(ROUTES, &base, "item", id = 7)?, "https://example.com/app/items/7");
+/// # Ok::<(), routes::RouteError>(())
+/// ```
+///
+/// ```compile_fail,E0080
+/// # use routes::{Base, Method, Route, Table};
+/// # const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let _ = routes::href!(ROUTES, &Base::root(), "item", uid = 7);
+/// ```
+#[macro_export]
+macro_rules! href {
+    ($table:expr, $base:expr, $name:expr $(, $key:ident = $value:expr)* $(,)?) => {
+        $crate::path!($table, $name $(, $key = $value)*).map(|path| $crate::Base::join($base, &path))
+    };
+}
+
+/// The path template of a named route of a `const` [`Table`], as `&'static str`; an unknown name does not compile.
+///
+/// For a router or an `OpenAPI` annotation, so the path is written in the table only:
+/// `.route(routes::template!(ROUTES, "item"), get(item))`,
+/// `#[utoipa::path(get, path = routes::template!(ROUTES, "item"))]`.
+///
+/// ```
+/// use routes::{Method, Route, Table};
+/// const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// const ITEM: &str = routes::template!(ROUTES, "item");
+/// assert_eq!(ITEM, "/items/{id}");
+/// ```
+///
+/// ```compile_fail,E0080
+/// # use routes::{Method, Route, Table};
+/// # const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/items/{id}")]);
+/// let _ = routes::template!(ROUTES, "itme");
+/// ```
+#[macro_export]
+macro_rules! template {
+    ($table:expr, $name:expr) => {{
+        const TEMPLATE: &str = $crate::__private::template(&$table, $name);
+        TEMPLATE
+    }};
+}
+
+/// The compile-time checks behind the macros; not part of the public API.
+#[doc(hidden)]
+pub mod __private {
+    use super::Table;
+
+    /// The template of the named route; panics (a compile error in a `const`) when there is none.
+    #[must_use]
+    pub const fn template(table: &Table, name: &str) -> &'static str {
+        let mut i = 0;
+        while i < table.routes.len() {
+            let route = &table.routes[i];
+            if same(route.name.as_bytes(), 0, route.name.len(), name) {
+                return route.path;
+            }
+            i += 1;
+        }
+        panic!("routes: unknown route name");
+    }
+
+    /// Panics unless `keys` are exactly the placeholders of the named route.
+    pub const fn check(table: &Table, name: &str, keys: &[&str]) {
+        let path = template(table, name).as_bytes();
+        let mut k = 0;
+        while k < keys.len() {
+            let mut earlier = 0;
+            while earlier < k {
+                assert!(
+                    !same(keys[earlier].as_bytes(), 0, keys[earlier].len(), keys[k]),
+                    "routes: a path parameter is given more than once"
+                );
+                earlier += 1;
+            }
+            k += 1;
+        }
+        let mut from = 0;
+        while let Some((start, end)) = placeholder(path, from) {
+            let mut k = 0;
+            while k < keys.len() && !same(path, start, end, keys[k]) {
+                k += 1;
+            }
+            assert!(k < keys.len(), "routes: a path parameter is missing");
+            from = end + 1;
+        }
+        // Then every key has a placeholder (a count would not do: a template may hold one name twice).
+        let mut k = 0;
+        while k < keys.len() {
+            let mut from = 0;
+            loop {
+                match placeholder(path, from) {
+                    Some((start, end)) if same(path, start, end, keys[k]) => break,
+                    Some((_, end)) => from = end + 1,
+                    None => panic!("routes: the route has no such path parameter"),
+                }
+            }
+            k += 1;
+        }
+    }
+
+    /// Whether `bytes[start..end]` is `text`.
+    const fn same(bytes: &[u8], start: usize, end: usize, text: &str) -> bool {
+        let text = text.as_bytes();
+        if end - start != text.len() {
+            return false;
+        }
+        let mut i = 0;
+        while i < text.len() {
+            if bytes[start + i] != text[i] {
+                return false;
+            }
+            i += 1;
+        }
+        true
+    }
+
+    /// The name range of the next `{name}` or `{*name}` at or after `from`; panics on a malformed template.
+    const fn placeholder(path: &[u8], from: usize) -> Option<(usize, usize)> {
+        let mut open = from;
+        while open < path.len() && path[open] != b'{' {
+            assert!(path[open] != b'}', "routes: bad path template");
+            open += 1;
+        }
+        if open >= path.len() {
+            return None;
+        }
+        let mut start = open + 1;
+        if start < path.len() && path[start] == b'*' {
+            start += 1;
+        }
+        let mut end = start;
+        while end < path.len() && path[end] != b'}' {
+            assert!(path[end] != b'{', "routes: bad path template");
+            end += 1;
+        }
+        assert!(end < path.len() && end > start, "routes: bad path template");
+        Some((start, end))
+    }
+}
+
+/// Percent-encode `value` into `out`:unreserved characters stay, everything else becomes `%XX` per UTF-8 byte;
 /// `/` stays when `keep_slash` (a `{*rest}` tail).
 fn encode_into(out: &mut String, value: &str, keep_slash: bool) {
     for byte in value.bytes() {

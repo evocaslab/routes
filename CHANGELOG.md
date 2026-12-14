@@ -6,6 +6,27 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+__Migration__ (TypeScript): a table written inline in `new Table([...])`, or declared `as const`, is now type-checked.
+Where the name is a run-time `string`, type the table as `Table` (or its routes as `readonly Route[]`). Rust code needs
+no change.
+
+### Added
+
+- `path!`, `href!` and `template!`: an unknown route name or a missing, extra or repeated path parameter is a compile
+  error. No new dependency.
+- TypeScript: route names and path parameters are checked by the type checker for tables known at compile time.
+- `Table::to_typescript()`: the Rust table as a TypeScript module, so both sides share one list.
+- `with_query` (Rust) and `withQuery` (TypeScript): an encoded query string.
+- `examples/openapi.rs`: `template!` in `axum` and `utoipa`, and a test that compares a table with `openapi.json`.
+- `fixtures/`: cases that the Rust and TypeScript tests both run; the gate runs the TypeScript checks.
+
+### Changed
+
+- A parameter given twice is `RouteError::DuplicateParam` (it was `UnusedParam`).
+- A stray or nested brace in a template is `RouteError::BadTemplate` in both languages.
+
 ## [0.1.0] - 2026-12-14
 
 First release.
@@ -19,5 +40,6 @@ First release.
 - `scripts/quality/check_url_literals.py`: the URL-literal ratchet, configured by `url-literals.toml`.
 - Dual license `MIT OR Apache-2.0`.
 
-[Unreleased]: https://github.com/evocaslab/routes/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/evocaslab/routes/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/evocaslab/routes/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/evocaslab/routes/releases/tag/v0.1.0
