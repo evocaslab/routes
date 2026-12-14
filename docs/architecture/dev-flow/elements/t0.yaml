@@ -3,4 +3,4 @@ kind: component
 name: "T0 commit"
 tags: [tier]
 lane: Commit
-description: "prek pre-commit hooks on the changed files (.pre-commit-config.yaml). Blocks the commit."
+description: "prek pre-commit hooks on the changed files (.pre-commit-config.yaml). Blocks the commit. The `dev-flow` hook runs `tierline check` on the flow's wiring."
