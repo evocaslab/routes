@@ -17,7 +17,12 @@ routes = { package = "evocaslab-routes", version = "0.2" }
 pnpm add @evocaslab/routes
 ```
 
-Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pin a tag, never a branch.
+Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pin a tag, never a branch, and keep
+`version` next to it (without it `cargo-deny` reports a wildcard):
+
+```toml
+routes = { package = "evocaslab-routes", version = "0.2", git = "https://github.com/evocaslab/routes", tag = "v0.2.0" }
+```
 
 ## Use
 
@@ -128,6 +133,9 @@ let app = Router::new().route(routes::template!(ROUTES, "item"), get(item));
 async fn item() {}
 ```
 
+For a router mounted with `nest`, `route.path_under("/api/v1")` is the template below that prefix. A route has one
+method: give each operation on a path its own name, and register them on the one template.
+
 routes has no dependency on either. With utoipa (6) an expression in `path = ...` carries no placeholder names, so
 list them in `params(...)`. To check a table against an `openapi.json` from any generator, give its operations to
 `Table::drift` in a test:
@@ -188,7 +196,9 @@ appends an encoded query.
 One table for both languages: `ROUTES.to_typescript()` in Rust returns a module `export const ROUTES = [...] as const`;
 write it to a file in the web app, keep it current with a test that compares the file with the call, and pass it to
 `new Table(ROUTES)`. `ROUTES.to_typescript_where(|route| ...)` leaves routes out, so internal ones do not ship to the
-browser; it is not authorization, the server still protects every route. The shared cases both test suites run are in
+browser; it is not authorization, the server still protects every route. `to_typescript_as("ADMIN_ROUTES", |_| true)`
+names the constant of a second table. The file is not formatted to any formatter's settings: list it in
+`.prettierignore` (or its like), or the comparison fails after a format. The shared cases both test suites run are in
 [fixtures/](https://github.com/evocaslab/routes/tree/main/fixtures). `just q-check` runs the TypeScript type check and
 tests (needs Node and pnpm).
 
