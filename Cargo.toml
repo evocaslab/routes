@@ -12,7 +12,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["routes", "url", "registry", "axum", "openapi"]
 categories = ["web-programming"]
-# Delivery is a git tag (HQ practices/shared-libraries.md); publishing to crates.io is the maintainer's manual step.
+# Delivery is a git tag (the org's shared-libraries practice); publishing to crates.io is the maintainer's manual step.
 # What the package holds: the code, the tests with their fixtures, and the texts.
 include = [
     "/src",
@@ -55,7 +55,7 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 
 # Less debug info in dev and test builds: line tables for our crate (backtraces keep file:line), none for
-# dependencies (HQ practices/rust-build-times.md).
+# dependencies (the org's rust-build-times practice).
 [profile.dev]
 debug = "line-tables-only"
 
