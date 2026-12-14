@@ -84,6 +84,18 @@ def test_a_template_literal_on_a_listed_prefix_counts(tmp_path: Path) -> None:
     assert "src/app.ts: 1 path literals" in _run(root).stderr
 
 
+def test_a_written_out_address_counts_with_the_example_roots(tmp_path: Path) -> None:
+    example = (_ROOT / "docs" / "url-literals.example.toml").read_text(encoding="utf-8")
+    root = _repo(
+        tmp_path,
+        {
+            "scripts/quality/url-literals.toml": example,
+            "src/app.ts": '// see "https://example.org"\nopen("https://example.org/a"); get("http://x/y");\n',
+        },
+    )
+    assert "src/app.ts: 2 path literals" in _run(root).stderr
+
+
 def test_rust_test_modules_are_not_counted(tmp_path: Path) -> None:
     source = """const A: &str = "/api/a";
 #[cfg(test)]

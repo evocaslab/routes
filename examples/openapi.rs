@@ -4,8 +4,6 @@
 //! compares a table with an `openapi.json`, whatever generated it. axum and utoipa are dev-dependencies here only;
 //! routes itself knows neither.
 
-use std::collections::BTreeSet;
-
 use axum::Router;
 use axum::routing::{delete, get};
 use routes::{Method, Route, Table};
@@ -52,37 +50,35 @@ fn router() -> Router {
         )
 }
 
-/// `METHOD path` of every operation in an `openapi.json`.
-fn documented(openapi_json: &str) -> Result<BTreeSet<String>, serde_json::Error> {
+/// `(method, path)` of every operation in an `openapi.json`: what [`Table::drift`] compares a table with.
+fn documented(openapi_json: &str) -> Result<Vec<(String, String)>, serde_json::Error> {
     let document: serde_json::Value = serde_json::from_str(openapi_json)?;
-    let mut operations = BTreeSet::new();
+    let mut operations = Vec::new();
     for (path, item) in document["paths"].as_object().into_iter().flatten() {
         for method in [
             "get", "post", "put", "patch", "delete", "head", "options", "trace",
         ] {
             if item.get(method).is_some() {
-                operations.insert(format!("{} {path}", method.to_uppercase()));
+                operations.push((method.to_owned(), path.clone()));
             }
         }
     }
     Ok(operations)
 }
 
-/// `METHOD path` of every route in a table; filter here when the document covers only a part of it.
-fn declared(table: &Table) -> BTreeSet<String> {
-    table
-        .routes()
-        .iter()
-        .map(|route| format!("{} {}", route.method.as_str(), route.path))
-        .collect()
-}
-
 fn main() -> Result<(), serde_json::Error> {
     let _app = router();
-    for operation in documented(&Api::openapi().to_json()?)? {
-        println!("{operation}");
-    }
-    println!("{} routes in the table", declared(&ROUTES).len());
+    let operations = documented(&Api::openapi().to_json()?)?;
+    let drift = ROUTES.drift(
+        operations
+            .iter()
+            .map(|(method, path)| (method.as_str(), path.as_str())),
+    );
+    println!(
+        "{} operations, {} routes in the table, drift: {drift:?}",
+        operations.len(),
+        ROUTES.routes().len()
+    );
     Ok(())
 }
 
@@ -92,8 +88,14 @@ mod tests {
 
     #[test]
     fn the_document_holds_exactly_the_routes_of_the_table() {
-        let json = Api::openapi().to_json().unwrap();
-        assert_eq!(documented(&json).unwrap(), declared(&ROUTES));
+        let operations = documented(&Api::openapi().to_json().unwrap()).unwrap();
+        // Filter the table here when the document covers only a part of it.
+        let drift = ROUTES.drift(
+            operations
+                .iter()
+                .map(|(method, path)| (method.as_str(), path.as_str())),
+        );
+        assert!(drift.is_empty(), "{drift:?}");
     }
 
     #[test]

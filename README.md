@@ -129,10 +129,35 @@ async fn item() {}
 ```
 
 routes has no dependency on either. With utoipa (6) an expression in `path = ...` carries no placeholder names, so
-list them in `params(...)`. To check a table against an `openapi.json` from any generator, compare the `METHOD path`
-sets in a test:
+list them in `params(...)`. To check a table against an `openapi.json` from any generator, give its operations to
+`Table::drift` in a test:
 [examples/openapi.rs](https://github.com/evocaslab/routes/blob/main/examples/openapi.rs) has both
 (`cargo test --example openapi`).
+
+### Contract and drift tests
+
+A service keeps three tests, so a route cannot change unnoticed:
+
+```rust
+// 1. The service serves the table and nothing else. `served` is `(method, path template)` pairs: the operations of
+//    its openapi.json, or its router's own list.
+assert!(ROUTES.drift(served).is_empty());
+
+// 2. Every route answers: send each probe to the running app and fail on its "no such route" reply.
+for (route, path) in ROUTES.probes(|_route, _param| "1".to_owned())? { /* request route.method and path */ }
+
+// 3. A released route is not removed, renamed or moved without a word.
+let released = include_str!("../routes.released");
+assert_eq!(ROUTES.unannounced(released, include_str!("../CHANGELOG.md"))?, []);
+```
+
+`routes.released` is `ROUTES.snapshot()` written by the release step (not on every change). A removed, renamed or moved
+route is a breaking change, and so is a released route that now needs a permission or another one; a new route is not.
+A change is announced by one entry of the newest changelog section (the first level-2 heading) that names the released
+route in backticks and starts with "Breaking", or stands under a "Breaking" heading of level three.
+
+Redirect URIs and mail links come from the same list: `set.links("/auth/callback")` is the callback on every address of
+an `OriginSet`, main first, and `set.main()` makes the link for a mail.
 
 ## TypeScript package
 
@@ -169,8 +194,8 @@ tests (needs Node and pnpm).
 
 ## URL-literal ratchet
 
-`scripts/quality/check_url_literals.py` counts quoted path literals (`"/api/..."`, and `` `${API}...` `` for the
-`prefixes` you list) outside the registry files and Rust `#[cfg(test)]` modules, and
+`scripts/quality/check_url_literals.py` counts quoted path literals (`"/api/..."`, `"https://..."` when the schemes
+are among the `roots`, and `` `${API}...` `` for the `prefixes` you list) outside the registry files and Rust `#[cfg(test)]` modules, and
 compares each file with a committed baseline: a file above its count fails, a file below it needs `--lower`, so the
 count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
 [docs/url-literals.example.toml](https://github.com/evocaslab/routes/blob/main/docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,

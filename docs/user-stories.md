@@ -180,3 +180,35 @@ accept:
 proof:
   cmd: cargo test --all-features --locked --test practices
 ```
+
+## US-11: know when the service and the table differ
+
+```yaml
+schema: 1
+id: US-11
+actor: web app
+goal: know when the service and the table differ
+why: so that a missing or undeclared route fails before it ships
+status: built
+accept:
+  - gwt: Given a table and what a service serves, when they differ, then drift names both sides.
+    test: a_service_that_drifts_from_the_table_is_reported
+proof:
+  cmd: cargo test --all-features --locked --test practices
+```
+
+## US-12: not break a released route without saying so
+
+```yaml
+schema: 1
+id: US-12
+actor: web app
+goal: not break a released route without saying so
+why: so that a bookmarked or configured link does not die unannounced
+status: built
+accept:
+  - gwt: Given a released route that is gone, when the changelog does not call it breaking, then it is reported.
+    test: a_removed_route_is_reported_until_the_changelog_calls_it_breaking
+proof:
+  cmd: cargo test --all-features --locked --test practices
+```

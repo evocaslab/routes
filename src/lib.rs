@@ -49,9 +49,11 @@
 //! ```
 #![deny(missing_docs)]
 
+mod contract;
 mod matching;
 mod origin;
 
+pub use contract::{Change, ChangeKind, Drift};
 pub use matching::Matched;
 pub use origin::{Http, Origin, OriginError, OriginSet, PublicUrl};
 
@@ -111,6 +113,8 @@ pub enum RouteError {
     BadBase(String),
     /// The built path of this template would hold a `.` or `..` segment.
     DotSegment(String),
+    /// A released table ([`Table::snapshot`]) is damaged, or a route cannot be written to one; this is the line.
+    BadSnapshot(String),
 }
 
 impl fmt::Display for RouteError {
@@ -129,6 +133,12 @@ impl fmt::Display for RouteError {
             ),
             Self::DotSegment(path) => {
                 write!(f, "path `{path}` would get a `.` or `..` segment")
+            }
+            Self::BadSnapshot(line) => {
+                write!(
+                    f,
+                    "bad released-table line `{line}`: want a counted header, then `name METHOD path access`"
+                )
             }
         }
     }

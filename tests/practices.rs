@@ -213,6 +213,28 @@ fn a_bad_base_is_refused() {
 }
 
 #[test]
+fn a_service_that_drifts_from_the_table_is_reported() {
+    let drift = ROUTES.drift([("get", "/-/api/v1/health"), ("get", "/-/api/v1/secret")]);
+    assert_eq!(drift.unserved, ["item", "member", "files"]);
+    assert_eq!(drift.undeclared, ["GET /-/api/v1/secret"]);
+}
+
+#[test]
+fn a_removed_route_is_reported_until_the_changelog_calls_it_breaking() {
+    // The released table had one route more than today's.
+    let snapshot = ROUTES.snapshot().unwrap();
+    let (_, lines) = snapshot.split_once('\n').unwrap();
+    let released = format!(
+        "# routes snapshot v1, {} routes\n{lines}old GET /old public\n",
+        ROUTES.routes().len() + 1
+    );
+    let quiet = "## [Unreleased]\n\n- Removed `old`.\n";
+    let said = "## [Unreleased]\n\n- Breaking: `old` is removed.\n";
+    assert_eq!(ROUTES.unannounced(&released, quiet).unwrap().len(), 1);
+    assert_eq!(ROUTES.unannounced(&released, said).unwrap(), []);
+}
+
+#[test]
 fn the_registry_has_no_duplicate_names() {
     assert_eq!(ROUTES.duplicate_names(), Vec::<&str>::new());
     assert_eq!(DUP.duplicate_names(), vec!["a"]);
