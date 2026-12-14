@@ -2,7 +2,7 @@
 # Registry name carries the umbrella prefix; the import name stays `routes` ([lib] below). Consumers depend through an
 # alias key: `routes = { git = "...", tag = "...", package = "evocaslab-routes" }`.
 name = "evocaslab-routes"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 # MSRV: raising it is a breaking change for consumers, note it in CHANGELOG.md.
 rust-version = "1.85"

@@ -1,6 +1,6 @@
 {
   "name": "@evocaslab/routes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "evocaslab shared named routes for web apps (TypeScript twin of the routes crate)",
   "license": "MIT OR Apache-2.0",
   "keywords": ["routes", "url", "registry", "typescript"],
