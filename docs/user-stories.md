@@ -1,6 +1,6 @@
 # User stories: routes
 
-Reviewed against the code on 2026-12-12.
+Reviewed against the code on 2026-12-14.
 
 One entry per goal a Rust web app reaches with routes, the Given/When/Then line that confirms it, and the test
 that proves it. Status: `built` (the named test exists). The TypeScript twin (`ts/tests/routes.test.ts`) pins the
@@ -19,6 +19,7 @@ same expected strings; the origin resolver is the backlog item `B-261211-origin-
 | US-7 | catch a duplicate route name in a test | web app | built |
 | US-8 | have a wrong name or parameter refused when the code is built | web app | built |
 | US-9 | declare the table once for the server and the web front end | web app | built |
+| US-10 | find the route of a path, with its parameters | web app | built |
 
 ## US-1: declare every route once and ask for it by name
 
@@ -162,4 +163,20 @@ accept:
     test: the_typescript_export_is_current
 proof:
   cmd: cargo test --all-features --locked --test shared
+```
+
+## US-10: find the route of a path, with its parameters
+
+```yaml
+schema: 1
+id: US-10
+actor: web app
+goal: find the route of a path, with its parameters
+why: so that a menu marks the current page and code reads a link without a second parser
+status: built
+accept:
+  - gwt: Given a path built from the table, when it is matched, then I get the route and the decoded values.
+    test: a_path_is_matched_back_to_its_route_and_never_through_dot_segments
+proof:
+  cmd: cargo test --all-features --locked --test practices
 ```

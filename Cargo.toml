@@ -10,8 +10,21 @@ description = "evocaslab routes: one registry of named routes for Rust web apps,
 repository = "https://github.com/evocaslab/routes"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-# Not on crates.io: `cargo publish` is refused; delivery is a git tag (HQ practices/shared-libraries.md).
-publish = false
+keywords = ["routes", "url", "registry", "axum", "openapi"]
+categories = ["web-programming"]
+# Delivery is a git tag (HQ practices/shared-libraries.md); publishing to crates.io is the maintainer's manual step.
+# What the package holds: the code, the tests with their fixtures, and the texts.
+include = [
+    "/src",
+    "/tests",
+    "/examples",
+    "/fixtures",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+]
 
 [lib]
 name = "routes"

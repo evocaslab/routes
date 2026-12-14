@@ -10,6 +10,8 @@
 //!
 //! Nothing here panics at run time: a wrong name or parameter set is a [`RouteError`].
 //!
+//! The reverse direction is [`Table::match_path`]: from a path to the route and its decoded parameters.
+//!
 //! # Checked at compile time
 //!
 //! For a `const` [`Table`], [`path!`], [`href!`] and [`template!`] check the route name and the parameter names
@@ -43,6 +45,10 @@
 //! # Ok::<(), routes::RouteError>(())
 //! ```
 #![deny(missing_docs)]
+
+mod matching;
+
+pub use matching::Matched;
 
 use std::fmt::{self, Write as _};
 
@@ -257,11 +263,18 @@ impl Table {
     /// parameters as types: `export const ROUTES = [...] as const;`. Commit the output and compare it in a test.
     #[must_use]
     pub fn to_typescript(self) -> String {
+        self.to_typescript_where(|_| true)
+    }
+
+    /// [`Table::to_typescript`] with only the routes `keep` accepts, so internal ones do not ship to the browser.
+    /// This is not authorization: the server still has to protect every route.
+    #[must_use]
+    pub fn to_typescript_where(self, keep: impl Fn(&Route) -> bool) -> String {
         let mut out = String::from(
             "// Generated from the Rust route table (routes::Table::to_typescript). Do not edit.\n\
              export const ROUTES = [\n",
         );
-        for route in self.routes {
+        for route in self.routes.iter().filter(|route| keep(route)) {
             // Writing to a String cannot fail. Rust's debug escapes are valid in a TypeScript string.
             let _ = writeln!(
                 out,
@@ -348,6 +361,25 @@ impl Base {
     #[must_use]
     pub fn join(&self, path: &str) -> String {
         format!("{}{}{path}", self.origin, self.prefix)
+    }
+
+    /// The reverse of [`Base::join`]: the path from the app root, from a browser pathname or a full link. `None`
+    /// when it is outside this base.
+    ///
+    /// ```
+    /// let base = routes::Base::parse("/app/")?;
+    /// assert_eq!(base.strip("/app/items/7"), Some("/items/7"));
+    /// assert_eq!(base.strip("/other"), None);
+    /// # Ok::<(), routes::RouteError>(())
+    /// ```
+    #[must_use]
+    pub fn strip<'a>(&self, path: &'a str) -> Option<&'a str> {
+        let path = path.strip_prefix(self.origin.as_str()).unwrap_or(path);
+        let rest = path.strip_prefix(self.prefix.as_str())?;
+        if rest.is_empty() && !self.prefix.is_empty() {
+            return Some("/");
+        }
+        rest.starts_with('/').then_some(rest)
     }
 }
 

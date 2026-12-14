@@ -95,6 +95,74 @@ export function buildPath(template: string, params: Params = {}): string {
   return out;
 }
 
+/** Percent-decode; `undefined` for a bad escape or bytes that are not UTF-8. */
+function decode(raw: string): string | undefined {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+function isDotSegment(segment: string | undefined): boolean {
+  return segment === "." || segment === "..";
+}
+
+/** Fit `path` to `template`, adding the values to `found`. A malformed template fits nothing. */
+function capture(template: string, path: string, found: Map<string, string>): boolean {
+  const open = template.indexOf("{");
+  if (open < 0) return !template.includes("}") && template === path;
+  const literal = template.slice(0, open);
+  const close = template.indexOf("}", open);
+  if (close < 0 || literal.includes("}") || !path.startsWith(literal)) return false;
+  const token = template.slice(open + 1, close);
+  const keepSlash = token.startsWith("*");
+  const name = keepSlash ? token.slice(1) : token;
+  if (name === "" || name.includes("{")) return false;
+  const tail = template.slice(close + 1);
+  const rest = path.slice(literal.length);
+  const slash = rest.indexOf("/");
+  const limit = keepSlash || slash < 0 ? rest.length : slash;
+  const [nextLiteral = ""] = tail.split("{");
+  // Shortest value first, backtracking when the rest of the template does not fit.
+  for (let end = 1; end <= limit; end += 1) {
+    const left = rest.slice(end);
+    if ((tail === "" && left !== "") || !left.startsWith(nextLiteral)) continue;
+    const value = decode(rest.slice(0, end));
+    // A tail must be a value that `path()` accepts.
+    if (value === undefined || (keepSlash && value.split("/").some(isDotSegment))) continue;
+    const earlier = found.get(name);
+    if (earlier !== undefined && earlier !== value) continue;
+    found.set(name, value);
+    if (capture(tail, left, found)) return true;
+    if (earlier === undefined) found.delete(name);
+  }
+  return false;
+}
+
+/** How specific a template is, segment by segment, as one string: a greater one wins. */
+function rank(template: string): string {
+  return template
+    .split("/")
+    .map((segment) => {
+      if (segment.includes("{*")) return "0";
+      if (!segment.includes("{")) return "3";
+      return /^\{[^{}]*\}$/.test(segment) ? "1" : "2";
+    })
+    .join("");
+}
+
+/** What `match` found. Narrowing on `name` gives the parameter names of that route. */
+export type Matched<R extends readonly Route[]> = string extends RouteName<R>
+  ? { readonly name: string; readonly route: Route; readonly params: Readonly<Record<string, string>> }
+  : {
+      [N in RouteName<R>]: {
+        readonly name: N;
+        readonly route: Route;
+        readonly params: Readonly<Record<PathParams<PathOf<R, N>>, string>>;
+      };
+    }[RouteName<R>];
+
 /** Where the app is mounted: an optional public origin and a path prefix, applied in one place. */
 export class Base {
   private constructor(
@@ -122,6 +190,18 @@ export class Base {
   /** Put the origin and prefix in front of a path that starts with `/`. */
   join(path: string): string {
     return `${this.origin}${this.prefix}${path}`;
+  }
+
+  /**
+   * The reverse of `join`: the path from the app root, from a browser pathname or a full link. `undefined` when it is
+   * outside this base.
+   */
+  strip(path: string): string | undefined {
+    const local = path.startsWith(this.origin) ? path.slice(this.origin.length) : path;
+    if (!local.startsWith(this.prefix)) return undefined;
+    const rest = local.slice(this.prefix.length);
+    if (rest === "" && this.prefix !== "") return "/";
+    return rest.startsWith("/") ? rest : undefined;
   }
 }
 
@@ -161,6 +241,42 @@ export class Table<const R extends readonly Route[] = readonly Route[]> {
   /** The link of a named route: the `Base` origin and prefix, then the path. */
   href<N extends RouteName<R>>(base: Base, name: N, ...args: ParamArgs<PathOf<R, N>>): string {
     return base.join(this.path(name, ...args));
+  }
+
+  /**
+   * The route whose template fits a path from the app root, with its decoded parameters. A query or fragment is
+   * ignored; a mount prefix is not (remove it with `Base.strip`). The method is not looked at. The rules, the same
+   * as in the Rust crate:
+   *
+   * - `{param}` takes a non-empty part of one segment, `{*rest}` a non-empty tail; values are percent-decoded.
+   * - Template text is compared as written, a trailing `/` included.
+   * - No match for a `.` or `..` segment (also written `%2E`), a bad `%` escape or a value that is not UTF-8.
+   * - When several templates fit, they are compared segment by segment from the left: fixed text beats text mixed
+   *   with a placeholder, which beats `{param}`, which beats `{*rest}`. Equal ones: the first declared wins.
+   */
+  match(path: string): Matched<R> | undefined;
+  match(path: string) {
+    const [local = ""] = path.split(/[?#]/, 1);
+    const bad = local.split("/").some((segment) => {
+      const text = decode(segment);
+      return text === undefined || isDotSegment(text);
+    });
+    if (bad) return undefined;
+    let best: { rank: string; route: Route; params: Map<string, string> } | undefined;
+    for (const route of this.routes) {
+      const params = new Map<string, string>();
+      if (!capture(route.path, local, params)) continue;
+      const score = rank(route.path);
+      if (best === undefined || score > best.rank) best = { rank: score, route, params };
+    }
+    if (best === undefined) return undefined;
+    return { name: best.route.name, route: best.route, params: Object.fromEntries(best.params) };
+  }
+
+  /** Whether `path` is the page of the route `name` (for marking the current link): the match has its template. */
+  isCurrent(path: string, name: RouteName<R>): boolean {
+    const found: { readonly route: Route } | undefined = this.match(path);
+    return found !== undefined && found.route.path === this.get(name)?.path;
   }
 
   /** Names that appear more than once (a registry bug; a test asserts this is empty). */

@@ -42,5 +42,73 @@
     { "base": "https://x.example.com", "url": "https://x.example.com/-/api/v1/health" },
     { "base": "https://x.example.com/app", "url": "https://x.example.com/app/-/api/v1/health" }
   ],
-  "badBases": ["", "app", "ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f"]
+  "badBases": ["", "app", "ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f"],
+  "matching": {
+    "routes": [
+      { "name": "root", "method": "GET", "path": "/" },
+      { "name": "items", "method": "GET", "path": "/items" },
+      { "name": "create", "method": "POST", "path": "/items" },
+      { "name": "rest", "method": "GET", "path": "/items/{*path}" },
+      { "name": "item", "method": "GET", "path": "/items/{id}" },
+      { "name": "new", "method": "GET", "path": "/items/new" },
+      { "name": "json", "method": "GET", "path": "/items/{id}.json" },
+      { "name": "member", "method": "GET", "path": "/groups/{id}/members/{user_id}" },
+      { "name": "first", "method": "GET", "path": "/p/{a}/x" },
+      { "name": "second", "method": "GET", "path": "/p/y/{b}" },
+      { "name": "pair", "method": "GET", "path": "/q/{a}-{b}" },
+      { "name": "twice", "method": "GET", "path": "/t/{id}/{id}" },
+      { "name": "broken", "method": "GET", "path": "/b/{" }
+    ],
+    "paths": [
+      { "path": "/", "route": "root", "params": {} },
+      { "path": "/items", "route": "items", "params": {} },
+      { "path": "/items?q=1#top", "route": "items", "params": {} },
+      { "path": "/items/new", "route": "new", "params": {} },
+      { "path": "/items/7", "route": "item", "params": { "id": "7" } },
+      { "path": "/items/7.json", "route": "json", "params": { "id": "7" } },
+      { "path": "/items/a%2Fb%3Fc%23d%20e", "route": "item", "params": { "id": "a/b?c#d e" } },
+      { "path": "/items/%C3%A9", "route": "item", "params": { "id": "é" } },
+      { "path": "/items/é", "route": "item", "params": { "id": "é" } },
+      { "path": "/items/...", "route": "item", "params": { "id": "..." } },
+      { "path": "/items/a/b%20c", "route": "rest", "params": { "path": "a/b c" } },
+      { "path": "/items/7/", "route": "rest", "params": { "path": "7/" } },
+      { "path": "/groups/3/members/7", "route": "member", "params": { "id": "3", "user_id": "7" } },
+      { "path": "/p/y/x", "route": "second", "params": { "b": "x" } },
+      { "path": "/p/z/x", "route": "first", "params": { "a": "z" } },
+      { "path": "/q/1-2-3", "route": "pair", "params": { "a": "1", "b": "2-3" } },
+      { "path": "/t/5/5", "route": "twice", "params": { "id": "5" } },
+      { "path": "/t/5/6", "route": null, "params": {} },
+      { "path": "/items/", "route": null, "params": {} },
+      { "path": "items", "route": null, "params": {} },
+      { "path": "/nope", "route": null, "params": {} },
+      { "path": "/b/{", "route": null, "params": {} },
+      { "path": "/items/.", "route": null, "params": {} },
+      { "path": "/items/..", "route": null, "params": {} },
+      { "path": "/items/%2E%2e", "route": null, "params": {} },
+      { "path": "/items/a/../b", "route": null, "params": {} },
+      { "path": "/items/a/x%2F..", "route": null, "params": {} },
+      { "path": "/items/%zz", "route": null, "params": {} },
+      { "path": "/items/%4", "route": null, "params": {} },
+      { "path": "/items/%ff", "route": null, "params": {} }
+    ],
+    "current": [
+      { "path": "/items", "route": "items", "current": true },
+      { "path": "/items", "route": "create", "current": true },
+      { "path": "/items/new", "route": "item", "current": false },
+      { "path": "/items/7", "route": "item", "current": true },
+      { "path": "/items/7", "route": "items", "current": false },
+      { "path": "/items/7", "route": "nope", "current": false }
+    ],
+    "strips": [
+      { "base": "/", "path": "/items/7", "result": "/items/7" },
+      { "base": "/", "path": "", "result": null },
+      { "base": "/app/", "path": "/app/items", "result": "/items" },
+      { "base": "/app/", "path": "/app", "result": "/" },
+      { "base": "/app/", "path": "/apple", "result": null },
+      { "base": "/app/", "path": "/other/items", "result": null },
+      { "base": "https://x.example.com/app", "path": "https://x.example.com/app/items", "result": "/items" },
+      { "base": "https://x.example.com/app", "path": "/app/items", "result": "/items" },
+      { "base": "https://x.example.com", "path": "https://x.example.com.evil/items", "result": null }
+    ]
+  }
 }

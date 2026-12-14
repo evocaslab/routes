@@ -31,6 +31,8 @@ The maintainer chose the license and asked for the repository to become public.
 - The package is `evocaslab-routes` (the lab's prefix); the library name stays `routes`, so code writes `use routes::`.
 - The public history starts with one commit: `v0.1.0` is the first release.
 - The crate is not published to crates.io or npm; a consumer pins the git tag.
+- 2026-12-14, maintainer: the registry names are `evocaslab-routes` and `@evocaslab/routes`, and from `v0.2.0` the
+  manifests allow publishing. Publishing itself stays a manual step, not yet done.
 
 ## Consequences
 

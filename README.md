@@ -5,7 +5,8 @@ evocaslab shared Rust library. Docs: <https://docs.evocaslab.com/routes/>. Rules
 
 ## Install
 
-A git dependency pinned to a tag, never a branch (`Cargo.lock` records the commit):
+The packages are `evocaslab-routes` (Rust, `use routes::`) and `@evocaslab/routes` (TypeScript). Releases are delivered
+as git tags: depend on a tag, never a branch (`Cargo.lock` records the commit):
 
 ```toml
 [dependencies]
@@ -39,7 +40,22 @@ assert_eq!(ROUTES.href(&base, "item", &[("id", "1")])?, "https://example.com/app
 is a `RouteError`, never a panic, and so is a path that would hold a `.` or `..` segment. `Table::routes()` lists the
 table; `duplicate_names()` is for a test. `routes::with_query(&url, &[("next", "/a?b=1")])` appends an encoded query.
 
-More in `examples/` (`cargo run --example links`) and `cargo doc --open`.
+More in [examples/](https://github.com/evocaslab/routes/tree/main/examples) (`cargo run --example links`) and `cargo doc --open`.
+
+### From a path back to the route
+
+```rust
+let found = ROUTES.match_path("/api/v1/items/a%20b?tab=1").unwrap(); // Option<Matched>
+assert_eq!((found.route.name, found.param("id")), ("item", Some("a b")));
+ROUTES.is_current(pathname, "item");        // mark the current menu link
+base.strip("/app/api/v1/items/1");          // Some("/api/v1/items/1"): take the prefix off first
+```
+
+`{param}` takes a non-empty part of one segment, `{*rest}` a non-empty tail, both percent-decoded; a `.` or `..`
+segment (also `%2E`), a bad escape or non-UTF-8 never matches. When several templates fit, the most specific wins,
+segment by segment from the left: fixed text, then text mixed with a placeholder, then `{param}`, then `{*rest}`;
+equal ones keep the declaration order. The method is not looked at. TypeScript has the same: `table.match(path)` (the
+`name` narrows the `params` type), `table.isCurrent(path, name)` and `base.strip(path)`.
 
 ### Checked at compile time
 
@@ -76,7 +92,9 @@ async fn item() {}
 
 routes has no dependency on either. With utoipa (6) an expression in `path = ...` carries no placeholder names, so
 list them in `params(...)`. To check a table against an `openapi.json` from any generator, compare the `METHOD path`
-sets in a test: [examples/openapi.rs](examples/openapi.rs) has both (`cargo test --example openapi`).
+sets in a test:
+[examples/openapi.rs](https://github.com/evocaslab/routes/blob/main/examples/openapi.rs) has both
+(`cargo test --example openapi`).
 
 ## TypeScript package
 
@@ -106,37 +124,42 @@ appends an encoded query.
 
 One table for both languages: `ROUTES.to_typescript()` in Rust returns a module `export const ROUTES = [...] as const`;
 write it to a file in the web app, keep it current with a test that compares the file with the call, and pass it to
-`new Table(ROUTES)`. The shared cases both test suites run are in [fixtures/](fixtures/). `just q-check` runs the
-TypeScript type check and tests (needs Node and pnpm).
+`new Table(ROUTES)`. `ROUTES.to_typescript_where(|route| ...)` leaves routes out, so internal ones do not ship to the
+browser; it is not authorization, the server still protects every route. The shared cases both test suites run are in
+[fixtures/](https://github.com/evocaslab/routes/tree/main/fixtures). `just q-check` runs the TypeScript type check and
+tests (needs Node and pnpm).
 
 ## URL-literal ratchet
 
 `scripts/quality/check_url_literals.py` counts quoted path literals (`"/api/..."`) outside the registry files and
 compares each file with a committed baseline: a file above its count fails, a file below it needs `--lower`, so the
 count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
-[docs/url-literals.example.toml](docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
+[docs/url-literals.example.toml](https://github.com/evocaslab/routes/blob/main/docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
 registry files and other exclusions with reasons), run `--lower` once to record the baseline, then run
 `scripts/quality/check_url_literals.py --against origin/main` as a gate stage.
 
 ## Use with AI agents
 
-The repo ships one agent skill, [skills/routes/SKILL.md](skills/routes/SKILL.md): how an agent declares routes and
-builds links with routes. It runs no scripts and fetches nothing. Copy the `skills/routes` folder into your agent's
-skills directory (for Claude Code, `.claude/skills/`) to use it. This repo's own rules for agents are in
-[AGENTS.md](AGENTS.md). The goals the library serves are in [docs/user-stories.md](docs/user-stories.md); the name and
-voice are in [BRAND.md](BRAND.md).
+The repo ships one agent skill,
+[skills/routes/SKILL.md](https://github.com/evocaslab/routes/blob/main/skills/routes/SKILL.md): how an agent declares
+routes and builds links with routes. It runs no scripts and fetches nothing. Copy the `skills/routes` folder into your
+agent's skills directory (for Claude Code, `.claude/skills/`) to use it. This repo's own rules for agents are in
+[AGENTS.md](https://github.com/evocaslab/routes/blob/main/AGENTS.md). The goals the library serves are in
+[docs/user-stories.md](https://github.com/evocaslab/routes/blob/main/docs/user-stories.md); the name and voice are in
+[BRAND.md](https://github.com/evocaslab/routes/blob/main/BRAND.md).
 
 ## Upgrading
 
 1. Change `tag = "vX.Y.Z"` in the consumer's `Cargo.toml`, run `cargo update -p evocaslab-routes`.
-2. Read [CHANGELOG.md](CHANGELOG.md) between the two tags, the __Migration__ lines first.
+2. Read [CHANGELOG.md](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md) between the two tags, the __Migration__ lines first.
 3. Run the consumer's gate and its compatibility test; if red, stay on the old tag and file an item.
 
 A fix needed in the library is a branch here and a new patch release, never a `[patch]` in the consumer.
 
 ## License
 
-`MIT OR Apache-2.0`, at your option: [LICENSE](LICENSE). Report a vulnerability as [SECURITY.md](SECURITY.md) says.
+`MIT OR Apache-2.0`, at your option: [LICENSE](https://github.com/evocaslab/routes/blob/main/LICENSE). Report a
+vulnerability as [SECURITY.md](https://github.com/evocaslab/routes/blob/main/SECURITY.md) says.
 
 ## Develop
 
@@ -146,6 +169,13 @@ just q-fast      # edit loop
 just q-check     # full gate: fmt, clippy -D warnings, doc, tests, cargo-deny, TypeScript, script checks
 just release 0.3.0        # on a clean main with a green gate: tag v0.3.0 (add `push` to push it)
 ```
+
+### Publishing to the registries
+
+`.github/workflows/release.yml` runs on a version tag. Its publish jobs do nothing until the repository variable
+`PUBLISH_CRATES` (crates.io, environment `crates-io`) or `PUBLISH_NPM` (npm with provenance, environment `npm`) is
+`true`. A first release needs the environment secret `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN`; after it, set up trusted
+publishing and delete the secret.
 
 ## Needs
 

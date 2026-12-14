@@ -2,8 +2,12 @@
   "name": "@evocaslab/routes",
   "version": "0.2.0",
   "description": "evocaslab shared named routes for web apps (TypeScript twin of the routes crate)",
-  "private": true,
   "license": "MIT OR Apache-2.0",
+  "keywords": ["routes", "url", "registry", "typescript"],
+  "homepage": "https://github.com/evocaslab/routes#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/evocaslab/routes.git",
@@ -19,7 +23,7 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["src"],
+  "files": ["src", "README.md", "LICENSE", "LICENSE-APACHE", "LICENSE-MIT"],
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
