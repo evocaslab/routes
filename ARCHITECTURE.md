@@ -31,6 +31,8 @@ Nothing here runs by itself: each package is compiled or bundled into the app th
 
 - `src/lib.rs`: the crate (`Route`, `Table`, `Base`, `Method`, `RouteError`, the compile-time macros and their `const`
   checks); it knows no web framework.
+- `src/origin.rs`: the public address (`PublicUrl`, `Origin`, `OriginSet`) and the origin of a request, with forwarded
+  headers from trusted proxies only; the app stores the addresses.
 - `ts/src/index.ts`: the TypeScript twin; the same encoding and the same refusals, with names and parameters typed.
 - `fixtures/`: the cases both languages run, and the table as Rust exports it to TypeScript.
 - `examples/openapi.rs`: how a table feeds axum and utoipa (dev-dependencies only).

@@ -1,6 +1,6 @@
 //! Built-in practice tests: what every consumer gets by upgrading (the org's shared-libraries practice, rule 8).
 
-use routes::{Base, Method, Route, RouteError, Table};
+use routes::{Base, Http, Method, Origin, OriginSet, PublicUrl, Route, RouteError, Table};
 
 const ROUTES: Table = Table::new(&[
     Route::new("health", Method::Get, "/-/api/v1/health"),
@@ -169,6 +169,18 @@ fn a_base_prefix_and_origin_are_joined_once() {
         ROUTES.href(&Base::root(), "health", &[]).unwrap(),
         "/-/api/v1/health"
     );
+}
+
+#[test]
+fn a_host_header_never_decides_where_a_link_points() {
+    let main = PublicUrl::parse("https://example.org", Http::LocalOnly).unwrap();
+    let set = OriginSet::new(Some(main), []);
+    let spoofed = |name: &'static str| {
+        matches!(name, "host" | "x-forwarded-host").then_some(&b"evil.test"[..])
+    };
+    let peer = std::net::IpAddr::from([192, 0, 2, 1]);
+    let asked = Origin::of_request(peer, &[], spoofed, Http::LocalOnly);
+    assert_eq!(set.for_request(asked.as_ref()), set.main());
 }
 
 #[test]

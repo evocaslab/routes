@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `PublicUrl` and `Origin`: a strictly parsed public address (`https`, or `http` for this machine unless `Http::Any`),
+  its `Base` for links, and `is_within` for a passkey domain.
+- `Origin::of_request`: the origin a request was made to; forwarded headers are read from trusted proxies only.
+- `OriginSet`: a main address and aliases, with the configured one for a request and an `Origin` header check.
+- TypeScript: `originFromLocation()`.
+
 ## [0.2.0] - 2026-12-14
 
 __Migration__ (TypeScript): a table written inline in `new Table([...])`, or declared `as const`, is now type-checked.

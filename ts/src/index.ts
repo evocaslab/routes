@@ -206,6 +206,20 @@ export class Base {
 }
 
 /**
+ * The origin of the open page, for links the browser builds: `Base.parse(originFromLocation() + "/app/")`. It is the
+ * address this user reached the app at, not necessarily the main one; the server picks that.
+ */
+export function originFromLocation(
+  at: { readonly protocol: string; readonly host: string } = globalThis.location,
+): string {
+  // `file:` and a sandboxed frame have no origin to link to.
+  if ((at.protocol !== "http:" && at.protocol !== "https:") || at.host === "") {
+    throw new RouteError("bad-base", at.protocol);
+  }
+  return `${at.protocol}//${at.host}`;
+}
+
+/**
  * Append a query string to a path or link, percent-encoded like a path value. No parameters, no change. The URL
  * must not have a `#` fragment.
  */

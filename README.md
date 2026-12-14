@@ -56,6 +56,31 @@ segment by segment from the left: fixed text, then text mixed with a placeholder
 equal ones keep the declaration order. The method is not looked at. TypeScript has the same: `table.match(path)` (the
 `name` narrows the `params` type), `table.isCurrent(path, name)` and `base.strip(path)`.
 
+### The public address
+
+Links made with no request (invites, mail, jobs) need a configured address, because behind a proxy the `Host` header
+says nothing reliable.
+
+```rust
+use routes::{Http, Origin, OriginSet, PublicUrl};
+
+// `https` only, or plain `http` for this machine; `Http::Any` for a LAN app without TLS.
+let main = PublicUrl::parse("https://example.org/app/", Http::LocalOnly)?;
+let set = OriginSet::new(Some(main), []);                  // the main address and its aliases
+let link = routes::href!(ROUTES, &set.main().unwrap().base(), "item", id = 7)?;
+
+// For a request: forwarded headers count only from a trusted proxy, and only a configured address is picked.
+let headers = |name| request.headers().get_all(name).iter().map(HeaderValue::as_bytes);
+let asked = Origin::of_request(peer, &trusted_proxies, headers, Http::LocalOnly);
+let url = set.for_request(asked.as_ref());
+set.is_allowed("https://example.org");                     // an `Origin` header
+```
+
+Build one `OriginSet` per scope (the whole app, or one tenant) from what the app stored, and add the deployment's own
+setting with `with_fallback`. The crate stores nothing. Host names are ASCII: an international one is written in its
+`xn--` form, as browsers send it. In the browser, `originFromLocation()` (TypeScript) gives the page's origin for
+`Base.parse(originFromLocation() + "/app/")`.
+
 ### Checked at compile time
 
 For a `const` table and a name written in the code, the macros check the name and the parameters when the code is
