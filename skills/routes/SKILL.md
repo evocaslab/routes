@@ -38,7 +38,7 @@ package") and the crate docs are the reference.
    `Origin::of_request` (README "The public address"); never build a link from a `Host` header.
 
 9. In a server, keep the three tests of README "Contract and drift tests" (`drift`, `probes`, `unannounced`). When you
-   remove, rename or move a released route, write a changelog entry that says "breaking" and names it in backticks;
+   remove, rename, move or close a released route, write a changelog entry that starts with "Breaking" and names it in backticks;
    do not rewrite `routes.released` to silence the test.
 
 ## Rules

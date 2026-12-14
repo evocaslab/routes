@@ -113,7 +113,7 @@ pub enum RouteError {
     BadBase(String),
     /// The built path of this template would hold a `.` or `..` segment.
     DotSegment(String),
-    /// A line of a released table is not `name METHOD path`.
+    /// A released table ([`Table::snapshot`]) is damaged, or a route cannot be written to one; this is the line.
     BadSnapshot(String),
 }
 
@@ -137,7 +137,7 @@ impl fmt::Display for RouteError {
             Self::BadSnapshot(line) => {
                 write!(
                     f,
-                    "bad released-table line `{line}`: want `name METHOD path`"
+                    "bad released-table line `{line}`: want a counted header, then `name METHOD path access`"
                 )
             }
         }

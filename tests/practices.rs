@@ -221,7 +221,13 @@ fn a_service_that_drifts_from_the_table_is_reported() {
 
 #[test]
 fn a_removed_route_is_reported_until_the_changelog_calls_it_breaking() {
-    let released = format!("{}old GET /old\n", ROUTES.snapshot());
+    // The released table had one route more than today's.
+    let snapshot = ROUTES.snapshot().unwrap();
+    let (_, lines) = snapshot.split_once('\n').unwrap();
+    let released = format!(
+        "# routes snapshot v1, {} routes\n{lines}old GET /old public\n",
+        ROUTES.routes().len() + 1
+    );
     let quiet = "## [Unreleased]\n\n- Removed `old`.\n";
     let said = "## [Unreleased]\n\n- Breaking: `old` is removed.\n";
     assert_eq!(ROUTES.unannounced(&released, quiet).unwrap().len(), 1);

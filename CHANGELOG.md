@@ -18,8 +18,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - URL-literal ratchet: a `prefixes` key counts template literals such as `` `${API}items` ``. The example config now
   counts written-out `http://` and `https://` addresses too.
 - `Table::drift` (the table against what a service serves) and `Table::probes` (a request per route for a smoke test).
-- `Table::snapshot`, `Table::breaking_changes` and `Table::unannounced`: a removed, renamed or moved route fails a test
-  until the changelog calls it breaking. New error `RouteError::BadSnapshot`.
+- `Table::snapshot`, `Table::breaking_changes` and `Table::unannounced`: a removed, renamed, moved or newly guarded
+  route fails a test until a changelog entry marked "Breaking" names it. New error `RouteError::BadSnapshot`.
 - `OriginSet::links`: one path on every address, for OAuth redirect URIs.
 
 ### Changed

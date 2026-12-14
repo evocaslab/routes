@@ -151,9 +151,10 @@ let released = include_str!("../routes.released");
 assert_eq!(ROUTES.unannounced(released, include_str!("../CHANGELOG.md"))?, []);
 ```
 
-`routes.released` is `ROUTES.snapshot()` written by the release step (not on every change). A change is announced by one
-entry of the newest changelog section (the first level-2 heading) that says "breaking" and names the released route in backticks. A new route
-is not a breaking change.
+`routes.released` is `ROUTES.snapshot()` written by the release step (not on every change). A removed, renamed or moved
+route is a breaking change, and so is a released route that now needs a permission or another one; a new route is not.
+A change is announced by one entry of the newest changelog section (the first level-2 heading) that names the released
+route in backticks and starts with "Breaking", or stands under a "Breaking" heading of level three.
 
 Redirect URIs and mail links come from the same list: `set.links("/auth/callback")` is the callback on every address of
 an `OriginSet`, main first, and `set.main()` makes the link for a mail.

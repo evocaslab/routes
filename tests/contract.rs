@@ -53,21 +53,73 @@ fn every_route_gets_a_probe_path() {
     ));
 }
 
+fn released(lines: &[&str]) -> String {
+    format!(
+        "# routes snapshot v1, {} routes\n{}\n",
+        lines.len(),
+        lines.join("\n")
+    )
+}
+
 #[test]
 fn the_snapshot_is_sorted_and_has_no_change_against_itself() {
-    let snapshot = ROUTES.snapshot();
+    let snapshot = ROUTES.snapshot().unwrap();
     assert_eq!(
         snapshot,
-        "file GET /files/{kind}/{*rest}\nitem_delete DELETE /items/{id}\nitems GET /items\n"
+        released(&[
+            "file GET /files/{kind}/{*rest} unset",
+            "item_delete DELETE /items/{id} unset",
+            "items GET /items unset",
+        ])
     );
     assert_eq!(ROUTES.breaking_changes(&snapshot), Ok(Vec::new()));
 }
 
 #[test]
+fn a_route_the_released_file_cannot_hold_is_refused() {
+    const SPACE: Table = Table::new(&[routes::Route::new("a", Method::Get, "/a b")]);
+    const COMMENT: Table = Table::new(&[routes::Route::new("#a", Method::Get, "/a")]);
+    const EMPTY: Table = Table::new(&[routes::Route::new("", Method::Get, "/a")]);
+    const PERMISSION: Table =
+        Table::new(&[routes::Route::new("a", Method::Get, "/a").permission("a b")]);
+    for table in [SPACE, COMMENT, EMPTY, PERMISSION] {
+        assert!(matches!(table.snapshot(), Err(RouteError::BadSnapshot(_))));
+    }
+}
+
+#[test]
+fn closing_a_released_route_is_a_breaking_change() {
+    const NOW: Table = Table::new(&[
+        routes::Route::new("shut", Method::Get, "/a").permission("a.read"),
+        routes::Route::new("moved", Method::Get, "/b").permission("b.write"),
+        routes::Route::new("opened", Method::Get, "/c").public(),
+        routes::Route::new("said", Method::Get, "/d").permission("d.read"),
+    ]);
+    let before = released(&[
+        "shut GET /a public",
+        "moved GET /b permission:b.read",
+        "opened GET /c permission:c.read",
+        "said GET /d unset",
+    ]);
+    let names: Vec<String> = NOW
+        .breaking_changes(&before)
+        .unwrap()
+        .into_iter()
+        .map(|change| change.name)
+        .collect();
+    assert_eq!(names, ["shut", "moved"]);
+}
+
+#[test]
 fn a_removed_renamed_or_moved_route_is_a_breaking_change() {
-    let released = "# v1\n\nitems GET /items\nitem_delete POST /items/{id}\nfile GET /files/{*rest}\nold GET /old\n";
+    let before = released(&[
+        "items GET /items unset",
+        "item_delete POST /items/{id} unset",
+        "file GET /files/{*rest} unset",
+        "old GET /old unset",
+    ]);
     let changes: Vec<(String, ChangeKind)> = ROUTES
-        .breaking_changes(released)
+        .breaking_changes(&before)
         .unwrap()
         .into_iter()
         .map(|change| (change.name, change.kind))
@@ -83,23 +135,63 @@ fn a_removed_renamed_or_moved_route_is_a_breaking_change() {
 }
 
 #[test]
-fn a_damaged_snapshot_line_is_an_error() {
-    for line in ["items", "items GET", "items GET items"] {
+fn a_damaged_released_file_is_an_error() {
+    for line in [
+        "items",
+        "items GET /items",
+        "items GET items unset",
+        "items  GET /items unset",
+        "items GET /items nobody",
+    ] {
         assert_eq!(
-            ROUTES.breaking_changes(line),
+            ROUTES.breaking_changes(&released(&[line])),
             Err(RouteError::BadSnapshot(line.to_owned())),
             "{line}"
+        );
+    }
+    // No header, and a file cut short.
+    for text in [
+        "",
+        "items GET /items unset\n",
+        "# routes snapshot v1, 2 routes\nitems GET /items unset\n",
+    ] {
+        assert!(
+            matches!(
+                ROUTES.breaking_changes(text),
+                Err(RouteError::BadSnapshot(_))
+            ),
+            "{text}"
         );
     }
 }
 
 #[test]
-fn only_an_entry_of_the_newest_section_announces_a_change() {
-    let released = "old GET /old\n";
+fn only_a_marked_entry_of_the_newest_section_announces_a_change() {
+    let before = released(&["old GET /old unset"]);
     for (changelog, announced) in [
         ("## [Unreleased]\n\n- Breaking: `old` is gone.\n", true),
-        ("- `old` is gone.\n  This is a BREAKING change.\n", true),
+        ("- **BREAKING**: `old`\n  is gone.\n", true),
         ("Breaking: the `old` route is removed.\n", true),
+        ("2) Breaking: `old` is gone.\n", true),
+        ("## [2]\n\n### Breaking changes\n\n- Removed `old`.\n", true),
+        ("## [2]\n### Breaking\n`old` is gone.\n", true),
+        (
+            "# Changelog\n\n## [2]\n\n+ Breaking: `old` is gone.\n",
+            true,
+        ),
+        ("- Non-breaking: `old` is renamed internally.\n", false),
+        ("- `old` is gone; this is not breaking.\n", false),
+        ("### Non-breaking\n\n- `old` is gone.\n", false),
+        (
+            "### Breaking\n\n- Something.\n\n### Removed\n\n- `old`.\n",
+            false,
+        ),
+        ("1. Breaking: `x` changed.\n2. Removed `old`.\n", false),
+        ("+ Breaking: `x` changed.\n+ Removed `old`.\n", false),
+        (
+            "# 2.0.0\n\n- Added `x`.\n\n# 1.0.0\n\n- Breaking: `old`.\n",
+            false,
+        ),
         ("## [Unreleased]\n\n- Removed `old`.\n", false),
         ("## [Unreleased]\n\n- Breaking: old is gone.\n", false),
         ("## [Unreleased]\n\n- Breaking: `older` is gone.\n", false),
@@ -112,7 +204,7 @@ fn only_an_entry_of_the_newest_section_announces_a_change() {
             false,
         ),
     ] {
-        let left = ROUTES.unannounced(released, changelog).unwrap();
+        let left = ROUTES.unannounced(&before, changelog).unwrap();
         assert_eq!(left.is_empty(), announced, "{changelog}");
     }
 }
