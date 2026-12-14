@@ -1,28 +1,27 @@
 # routes
 
-evocaslab shared Rust library. Docs: <https://docs.evocaslab.com/routes/>. Rules for libraries: HQ
-[shared-libraries](https://github.com/evocaslab/hq/blob/main/practices/shared-libraries.md).
+Named routes for Rust and TypeScript: every path is declared once and asked for by name. Docs:
+<https://docs.evocaslab.com/routes/>.
 
 ## Install
 
-The packages are `evocaslab-routes` (Rust, `use routes::`) and `@evocaslab/routes` (TypeScript). Releases are delivered
-as git tags: depend on a tag, never a branch (`Cargo.lock` records the commit):
+The packages are [`evocaslab-routes`](https://crates.io/crates/evocaslab-routes) (Rust, `use routes::`) and
+[`@evocaslab/routes`](https://www.npmjs.com/package/@evocaslab/routes) (TypeScript):
 
 ```toml
 [dependencies]
-routes = { git = "https://github.com/evocaslab/routes", tag = "v0.2.0", package = "evocaslab-routes" }
+routes = { package = "evocaslab-routes", version = "0.2" }
 ```
-
-The TypeScript package installs from the same tag (pnpm):
 
 ```bash
-pnpm add "github:evocaslab/routes#v0.2.0&path:/ts"
+pnpm add @evocaslab/routes
 ```
+
+Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pin a tag, never a branch.
 
 ## Use
 
-Declare every route once, ask for it by name (HQ
-[url-registry](https://github.com/evocaslab/hq/blob/main/practices/url-registry.md)):
+Declare every route once, ask for it by name:
 
 ```rust
 use routes::{Base, Method, Route, Table};
@@ -150,9 +149,9 @@ agent's skills directory (for Claude Code, `.claude/skills/`) to use it. This re
 
 ## Upgrading
 
-1. Change `tag = "vX.Y.Z"` in the consumer's `Cargo.toml`, run `cargo update -p evocaslab-routes`.
-2. Read [CHANGELOG.md](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md) between the two tags, the __Migration__ lines first.
-3. Run the consumer's gate and its compatibility test; if red, stay on the old tag and file an item.
+1. Change the version in your `Cargo.toml` or `package.json` and update the lockfile.
+2. Read [CHANGELOG.md](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md) between the two versions, the __Migration__ lines first.
+3. Run your tests; if they fail, stay on the old version and open an issue.
 
 A fix needed in the library is a branch here and a new patch release, never a `[patch]` in the consumer.
 
