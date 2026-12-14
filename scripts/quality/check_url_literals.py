@@ -9,14 +9,17 @@ Usage:
     check_url_literals.py [--root DIR] [--config FILE] [--baseline FILE] [--lower] [--against REF]
 
 Consumers copy this one file into `scripts/quality/` and run it as a gate stage. It counts the quoted strings that
-start with one of the app's own roots (for example `"/api/"`) in every tracked source file outside the registry
-files and compares each file with a committed baseline (`count<TAB>path` lines, sorted). HQ practices/url-registry.md,
-"Ratchet".
+start with one of the app's own roots (for example `"/api/"`), or template literals that start with one of its path
+prefix variables (for example `${API}`), in every tracked source file outside the registry files, and compares each
+file with a committed baseline (`count<TAB>path` lines, sorted). HQ practices/url-registry.md, "Ratchet".
+
+Comment lines do not count, nor do the lines of a `#[cfg(test)] mod` block in a `.rs` file (tests pin the paths).
 
 Config (TOML, default `scripts/quality/url-literals.toml`, see `docs/url-literals.example.toml`):
 
     roots = ["/api/", "/-/"]               # a literal starting with one of these (after a quote) is a path literal
-    suffixes = [".rs", ".ts", ".vue"]      # optional, default shown
+    prefixes = ["API", "BASE"]             # optional: variables that hold a path root, as in `${API}items`
+    suffixes = [".rs", ".ts", ".vue", ".js"]  # optional, default shown
     baseline = "scripts/quality/url-literals.baseline"    # optional, default shown
     [[exclude]]                            # files allowed to spell paths: the registry, tests, generated code
     pattern = '^src/routes\\.rs$'
@@ -74,7 +77,13 @@ def load_config(path: Path) -> Config:
     if not roots:
         msg = f"{path}: `roots` must be a non-empty list of strings"
         raise ConfigError(msg)
-    literal = re.compile("[\"'`](?:" + "|".join(re.escape(root) for root in roots) + ")")
+    prefixes = _strings(data.get("prefixes"))
+    if "prefixes" in data and not prefixes:
+        msg = f"{path}: `prefixes` must be a non-empty list of strings"
+        raise ConfigError(msg)
+    starts = ["[\"'`](?:" + "|".join(re.escape(root) for root in roots) + ")"]
+    starts += [re.escape(f"`${{{prefix}}}") for prefix in prefixes]
+    literal = re.compile("|".join(starts))
     exclude: list[re.Pattern[str]] = []
     entries: list[object] = [*_list(data.get("exclude"))]
     for entry in entries:
@@ -116,6 +125,32 @@ def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
     )
 
 
+def _without_rust_tests(lines: list[str]) -> list[str]:
+    """The lines outside `#[cfg(test)] mod` blocks.
+
+    A block ends at the `}` with the indentation of its `mod` line, as rustfmt writes it. Anything else keeps being
+    counted: an unclosed block is not skipped.
+    """
+    kept: list[str] = []
+    held: list[str] = []
+    closer: str | None = None
+    marked = False
+    for line in lines:
+        text = line.strip()
+        if closer is not None:
+            held.append(line)
+            if line.rstrip() == closer:
+                held, closer = [], None
+            continue
+        if marked and re.match(r"(pub(\([^)]*\))? )?mod \w+ \{$", text):
+            closer = line[: len(line) - len(line.lstrip())] + "}"
+            marked = False
+            continue
+        marked = text == "#[cfg(test)]" or (marked and text.startswith("#["))
+        kept.append(line)
+    return kept + held
+
+
 def counts(root: Path, config: Config) -> dict[str, int]:
     """Path literals per tracked source file, files with none left out."""
     found: dict[str, int] = {}
@@ -125,10 +160,11 @@ def counts(root: Path, config: Config) -> dict[str, int]:
         path = root / name
         if not path.is_file():
             continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if name.endswith(".rs"):
+            lines = _without_rust_tests(lines)
         count = sum(
-            len(config.literal.findall(line))
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if not line.lstrip().startswith(_COMMENT_STARTS)
+            len(config.literal.findall(line)) for line in lines if not line.lstrip().startswith(_COMMENT_STARTS)
         )
         if count:
             found[name] = count

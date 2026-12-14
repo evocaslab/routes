@@ -155,7 +155,8 @@ tests (needs Node and pnpm).
 
 ## URL-literal ratchet
 
-`scripts/quality/check_url_literals.py` counts quoted path literals (`"/api/..."`) outside the registry files and
+`scripts/quality/check_url_literals.py` counts quoted path literals (`"/api/..."`, and `` `${API}...` `` for the
+`prefixes` you list) outside the registry files and Rust `#[cfg(test)]` modules, and
 compares each file with a committed baseline: a file above its count fails, a file below it needs `--lower`, so the
 count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
 [docs/url-literals.example.toml](https://github.com/evocaslab/routes/blob/main/docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
