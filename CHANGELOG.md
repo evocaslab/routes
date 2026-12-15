@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Added
 
 - `PublicUrl` and `Origin`: a strictly parsed public address (`https`, or `http` for this machine unless `Http::Any`),
@@ -70,6 +72,7 @@ First release.
 - `scripts/quality/check_url_literals.py`: the URL-literal ratchet, configured by `url-literals.toml`.
 - Dual license `MIT OR Apache-2.0`.
 
-[Unreleased]: https://github.com/evocaslab/routes/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/evocaslab/routes/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/evocaslab/routes/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/evocaslab/routes/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/evocaslab/routes/releases/tag/v0.1.0

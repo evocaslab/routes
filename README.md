@@ -21,7 +21,7 @@ Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pi
 `version` next to it (without it `cargo-deny` reports a wildcard):
 
 ```toml
-routes = { package = "evocaslab-routes", version = "0.2", git = "https://github.com/evocaslab/routes", tag = "v0.2.0" }
+routes = { package = "evocaslab-routes", version = "0.3", git = "https://github.com/evocaslab/routes", tag = "v0.3.0" }
 ```
 
 ## Use
