@@ -126,7 +126,7 @@ describe("types", () => {
 
   it("lets a run-time table take any string", () => {
     const dynamic: Table = loose;
-    const name: string = "health";
+    const { name }: { name: string } = { name: "health" };
     expect(dynamic.path(name)).toBe("/-/api/v1/health");
     expect(createApiUrl(dynamic, "/")(name, {})).toBe("/-/api/v1/health");
   });

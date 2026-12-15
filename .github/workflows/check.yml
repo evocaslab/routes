@@ -1,5 +1,5 @@
 # The gate on every push to main, pull request and merge-queue group: `just q-check` (fixers, cargo fmt, clippy, doc,
-# test, cargo deny, the TypeScript type check and tests, then the script checks), the same as on a dev machine. Runs on
+# test, cargo deny, the TypeScript lint, type check, tests and audit, then the script checks), the same as on a dev machine. Runs on
 # a GitHub-hosted runner only.
 # Actions are pinned by full commit SHA (Dependabot updates the pin and the version comment together).
 name: check

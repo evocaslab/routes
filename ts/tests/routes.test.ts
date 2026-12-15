@@ -108,7 +108,8 @@ describe("Base", () => {
 describe("Table and apiUrl", () => {
   it("has no duplicate names, and finds them when there are", () => {
     expect(table.duplicateNames()).toEqual([]);
-    expect(new Table([ROUTES[0]!, ROUTES[0]!]).duplicateNames()).toEqual(["health"]);
+    const health = { name: "health", method: "GET", path: "/h" } as const;
+    expect(new Table([health, health]).duplicateNames()).toEqual(["health"]);
   });
 
   it("builds links from the configured base URL", () => {

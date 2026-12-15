@@ -8,6 +8,7 @@ import 'just/setup.just'
 import 'just/claude.just'
 import 'just/release.just'
 import 'just/library.just'
+import 'just/ts.just'
 
 # List all recipes
 [private]
