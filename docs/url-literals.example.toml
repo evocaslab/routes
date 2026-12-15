@@ -2,10 +2,14 @@
 # First run: `scripts/quality/check_url_literals.py --lower` records the current counts as the baseline; afterwards it
 # only lowers. The gate runs `scripts/quality/check_url_literals.py --against origin/main`.
 
-# A quoted string that starts with one of these is a path literal.
-roots = ["/-/", "/api/", "-/api/"]
+# A quoted string that starts with one of these is a path literal. With the two schemes, a written-out address
+# (`"https://..."`) counts too: build it from the configured public address, or exclude the file with a reason.
+roots = ["/-/", "/api/", "-/api/", "https://", "http://"]
 
-# suffixes = [".rs", ".ts", ".vue", ".js"]
+# Variables that hold a path root: `${API}items` in a template literal counts too.
+# prefixes = ["API"]
+
+# suffixes =[".rs", ".ts", ".vue", ".js"]
 # baseline = "scripts/quality/url-literals.baseline"
 
 # Files that may spell paths; each needs a reason.

@@ -192,6 +192,13 @@ repos:
         files: \.(rs|toml)$|^Cargo\.lock$
         pass_filenames: false
         stages: [pre-push]
+    -   id: ts-check
+        # The TypeScript package (ts/): lint and type check; tests and audit run in the gate.
+        name: ts lint and types
+        entry: just ts-check
+        language: system
+        files: ^(ts/|fixtures/|just/ts\.just$)
+        pass_filenames: false
     -   id: cargo-deny
         name: cargo deny
         entry: cargo deny check
@@ -206,5 +213,16 @@ repos:
       name: no backlog item files
       entry: tierline backlog-files
       language: python
-      additional_dependencies: ["evocaslab-tierline==0.2.1"]
+      additional_dependencies: ["evocaslab-tierline==0.3.1"]
       files: ^docs/backlog/B-[^/]*\.md$
+
+-   repo: local
+    hooks:
+    -   id: dev-flow
+        # The rules of dev-flow.toml and the "Development flow" lines of AGENTS.md (HQ practices/dev-flow.md).
+        name: dev-flow
+        entry: tierline check
+        language: python
+        additional_dependencies: ["evocaslab-tierline==0.3.1"]
+        pass_filenames: false
+        always_run: true

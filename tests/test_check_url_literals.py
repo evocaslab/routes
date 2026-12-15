@@ -73,6 +73,62 @@ def test_lower_refuses_while_a_file_is_above_its_count(tmp_path: Path) -> None:
     assert _run(root, "--lower").returncode == 1
 
 
+def test_a_template_literal_on_a_listed_prefix_counts(tmp_path: Path) -> None:
+    root = _repo(
+        tmp_path,
+        {
+            "scripts/quality/url-literals.toml": _CONFIG.replace('"/-/"]\n', '"/-/"]\nprefixes = ["API"]\n'),
+            "src/app.ts": "get(`${API}items/${id}`); get(`${APIX}y`); get(`${name}/z`);\n",
+        },
+    )
+    assert "src/app.ts: 1 path literals" in _run(root).stderr
+
+
+def test_a_written_out_address_counts_with_the_example_roots(tmp_path: Path) -> None:
+    example = (_ROOT / "docs" / "url-literals.example.toml").read_text(encoding="utf-8")
+    root = _repo(
+        tmp_path,
+        {
+            "scripts/quality/url-literals.toml": example,
+            "src/app.ts": '// see "https://example.org"\nopen("https://example.org/a"); get("http://x/y");\n',
+        },
+    )
+    assert "src/app.ts: 2 path literals" in _run(root).stderr
+
+
+def test_rust_test_modules_are_not_counted(tmp_path: Path) -> None:
+    source = """const A: &str = "/api/a";
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    fn f() {
+        g("/api/b");
+    }
+}
+const C: &str = "/api/c";
+"""
+    root = _repo(tmp_path, {"src/app.rs": source})
+    assert "src/app.rs: 2 path literals" in _run(root).stderr
+
+
+def test_an_unclosed_test_module_and_a_cfg_test_item_still_count(tmp_path: Path) -> None:
+    root = _repo(
+        tmp_path,
+        {
+            "src/open.rs": '#[cfg(test)]\nmod tests {\n    g("/api/a");\n',
+            "src/item.rs": '#[cfg(test)]\nconst A: &str = "/api/b";\nmod real {\n    g("/api/c");\n}\n',
+        },
+    )
+    stderr = _run(root).stderr
+    assert "src/open.rs: 1 path literals" in stderr
+    assert "src/item.rs: 2 path literals" in stderr
+
+
+def test_an_empty_prefix_list_is_exit_2(tmp_path: Path) -> None:
+    root = _repo(tmp_path, {"scripts/quality/url-literals.toml": 'roots = ["/api/"]\nprefixes = []\n'})
+    assert _run(root).returncode == 2
+
+
 def test_a_bad_config_is_exit_2(tmp_path: Path) -> None:
     root = _repo(tmp_path, {"scripts/quality/url-literals.toml": "roots = []\n"})
     assert _run(root).returncode == 2

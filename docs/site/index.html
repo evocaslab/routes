@@ -27,14 +27,14 @@
 <main>
 <h1>routes</h1>
 <p>Declare every URL of a Rust web app once, by name, and build each link, with its prefix and origin, in one place.
-A TypeScript twin does the same for Vue and Vite apps.</p>
+A TypeScript twin does the same for Vue and Vite apps. A wrong route name or path parameter does not compile.</p>
 
 <h2 id="install">Install</h2>
 <p>Rust 1.85 or newer. A git dependency pinned to a tag; the library is not on crates.io.</p>
 <pre><code>[dependencies]
-routes = { git = "https://github.com/evocaslab/routes", tag = "v0.1.0", package = "evocaslab-routes" }</code></pre>
+routes = { git = "https://github.com/evocaslab/routes", tag = "v0.2.0", package = "evocaslab-routes" }</code></pre>
 <p>TypeScript (pnpm; the package is not on npm):</p>
-<pre><code>pnpm add "github:evocaslab/routes#v0.1.0&amp;path:/ts"</code></pre>
+<pre><code>pnpm add "github:evocaslab/routes#v0.2.0&amp;path:/ts"</code></pre>
 
 <h2 id="run">First run</h2>
 <pre><code>use routes::{Base, Method, Route, Table};

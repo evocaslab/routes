@@ -66,7 +66,7 @@ This file holds only what is specific to this repo; it wins where the two differ
 - Development flow: this repo follows [HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md)
   (kind: library, in `dev-flow.toml`: released by tag `vX.Y.Z` with `just release <version>`). Its path is the Atlas model
   `docs/architecture/dev-flow/`; change it with the hooks, recipes or workflows it describes.
-- T0 commit: `just repos-commit` (`hq repos-commit`). T1 push: `hq q-gate-bg`, advisory. T2 landing: `hq repos-ship
+- T0 commit: the `prek` commit hooks, through `hq repos-commit`. T1 push: `hq q-gate-bg` (`just q-check`), advisory. T2 landing: `hq repos-ship
   evocaslab/routes <branch>` (runs `just q-check` on the merged tree). T3 after merge: none. T4 nightly: none.
   A red T3 or T4 blocks a deploy and a release tag, never a landing.
 - A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
@@ -133,6 +133,7 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
 | `cc-` | `claude` | `claude.just` | Claude Code sessions in tmux, Remote Control autostart |
 | `release-` | `release` | `release.just` | release checks before tagging |
+| `ts-` | `ts` | `ts.just` | the TypeScript package (`ts/`): lint, types, tests, audit |
 
 A new area gets a new module, prefix and group, an `import` in `justfile`, and a row here. Scripts are
 bash 3.2 compatible (`set -euo pipefail`, usage header, executable bit); Python helpers are uv scripts
@@ -154,8 +155,7 @@ apply yet. Start from the stubs `docs/runbook.md` and `docs/incidents/`.
   a new volume or database gets its entry in the same change.
 - Releases and versions ([HQ page](https://github.com/evocaslab/hq/blob/main/practices/releases-and-versions.md)):
   cut from a green `main` by a recipe, never by hand; `just release-check` (`scripts/release/check.sh`) fails when
-  the tag differs from the pyproject version, the tree is dirty or the tag exists (point it at the released
-  package's pyproject); SemVer for packages; release notes from `docs/changelog/`; publishing and promoting to
+  the tag differs from the root `Cargo.toml` version, the tree is dirty or the tag exists; SemVer for packages; release notes from `docs/changelog/`; publishing and promoting to
   production are the maintainer's steps; a service keeps the previous release and pre-migration backup for rollback.
 
 ## Library

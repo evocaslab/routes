@@ -1,6 +1,6 @@
-//! Built-in practice tests: what every consumer gets by upgrading (HQ practices/shared-libraries.md, rule 8).
+//! Built-in practice tests: what every consumer gets by upgrading (the org's shared-libraries practice, rule 8).
 
-use routes::{Base, Method, Route, RouteError, Table};
+use routes::{Base, Http, Method, Origin, OriginSet, PublicUrl, Route, RouteError, Table};
 
 const ROUTES: Table = Table::new(&[
     Route::new("health", Method::Get, "/-/api/v1/health"),
@@ -17,6 +17,19 @@ const DUP: Table = Table::new(&[
     Route::new("a", Method::Get, "/a"),
     Route::new("a", Method::Post, "/b"),
 ]);
+
+#[test]
+fn a_path_is_matched_back_to_its_route_and_never_through_dot_segments() {
+    let found = ROUTES.match_path("/-/api/v1/items/a%2Fb").unwrap();
+    assert_eq!((found.route.name, found.param("id")), ("item", Some("a/b")));
+    for path in [
+        "/-/api/v1/items/..",
+        "/-/api/v1/items/%2E%2E",
+        "/-/api/v1/files/a/%2e/b",
+    ] {
+        assert_eq!(ROUTES.match_path(path), None, "{path}");
+    }
+}
 
 #[test]
 fn a_path_without_parameters_is_the_template() {
@@ -79,6 +92,32 @@ fn wrong_input_is_an_error_not_a_panic() {
 }
 
 #[test]
+fn a_parameter_given_twice_is_named_as_such() {
+    assert_eq!(
+        ROUTES.path("item", &[("id", "1"), ("id", "2")]),
+        Err(RouteError::DuplicateParam("id".to_owned()))
+    );
+}
+
+#[test]
+fn the_checked_macros_build_the_same_paths() {
+    let id = 3_u64;
+    assert_eq!(
+        routes::path!(ROUTES, "member", user_id = "7", id = id),
+        ROUTES.path("member", &[("user_id", "7"), ("id", "3")])
+    );
+    assert_eq!(
+        routes::path!(ROUTES, "files", path = "a b/c.txt"),
+        ROUTES.path("files", &[("path", "a b/c.txt")])
+    );
+    assert_eq!(
+        routes::path!(ROUTES, "item", id = ".."),
+        ROUTES.path("item", &[("id", "..")])
+    );
+    assert_eq!(routes::path!(ROUTES, "health"), ROUTES.path("health", &[]));
+}
+
+#[test]
 fn a_dot_segment_is_refused() {
     let item = |id| ROUTES.path("item", &[("id", id)]);
     let files = |path| ROUTES.path("files", &[("path", path)]);
@@ -133,6 +172,29 @@ fn a_base_prefix_and_origin_are_joined_once() {
 }
 
 #[test]
+fn a_host_header_never_decides_where_a_link_points() {
+    let main = PublicUrl::parse("https://example.org", Http::LocalOnly).unwrap();
+    let set = OriginSet::new(Some(main), []);
+    let spoofed = |name: &'static str| {
+        matches!(name, "host" | "x-forwarded-host").then_some(&b"evil.test"[..])
+    };
+    let peer = std::net::IpAddr::from([192, 0, 2, 1]);
+    let asked = Origin::of_request(peer, &[], spoofed, Http::LocalOnly);
+    assert_eq!(set.for_request(asked.as_ref()), set.main());
+}
+
+#[test]
+fn a_route_without_access_or_with_an_unknown_permission_is_reported() {
+    const GUARDED: Table = Table::new(&[
+        Route::new("a", Method::Get, "/a").public(),
+        Route::new("b", Method::Get, "/b").permission("items.read"),
+        Route::new("c", Method::Get, "/c").permission("typo"),
+        Route::new("d", Method::Get, "/d"),
+    ]);
+    assert_eq!(GUARDED.without_access(&["items.read"]), ["c", "d"]);
+}
+
+#[test]
 fn a_bad_base_is_refused() {
     for text in [
         "",
@@ -148,6 +210,28 @@ fn a_bad_base_is_refused() {
             "{text}"
         );
     }
+}
+
+#[test]
+fn a_service_that_drifts_from_the_table_is_reported() {
+    let drift = ROUTES.drift([("get", "/-/api/v1/health"), ("get", "/-/api/v1/secret")]);
+    assert_eq!(drift.unserved, ["item", "member", "files"]);
+    assert_eq!(drift.undeclared, ["GET /-/api/v1/secret"]);
+}
+
+#[test]
+fn a_removed_route_is_reported_until_the_changelog_calls_it_breaking() {
+    // The released table had one route more than today's.
+    let snapshot = ROUTES.snapshot().unwrap();
+    let (_, lines) = snapshot.split_once('\n').unwrap();
+    let released = format!(
+        "# routes snapshot v1, {} routes\n{lines}old GET /old public\n",
+        ROUTES.routes().len() + 1
+    );
+    let quiet = "## [Unreleased]\n\n- Removed `old`.\n";
+    let said = "## [Unreleased]\n\n- Breaking: `old` is removed.\n";
+    assert_eq!(ROUTES.unannounced(&released, quiet).unwrap().len(), 1);
+    assert_eq!(ROUTES.unannounced(&released, said).unwrap(), []);
 }
 
 #[test]

@@ -3,7 +3,8 @@
 Reviewed against the code on 2026-12-14.
 
 routes is a library with no process, store or network call of its own. A web app declares its URLs in one table and
-asks it for paths and links by name. The same table shape exists in Rust (`src/`) and TypeScript (`ts/`).
+asks it for paths and links by name. The same table shape exists in Rust (`src/`) and TypeScript (`ts/`); an app with
+both can declare it in Rust and export it (`Table::to_typescript`).
 
 ## Context
 
@@ -28,8 +29,15 @@ Nothing here runs by itself: each package is compiled or bundled into the app th
 
 ## Codemap
 
-- `src/lib.rs`: the crate (`Route`, `Table`, `Base`, `Method`, `RouteError`); it knows no web framework.
-- `ts/src/index.ts`: the TypeScript twin; the same encoding and the same refusals.
+- `src/lib.rs`: the crate (`Route`, `Table`, `Base`, `Method`, `RouteError`, the compile-time macros and their `const`
+  checks); it knows no web framework.
+- `src/contract.rs`: what a service's tests ask a table (drift against what it serves, probe paths, breaking changes
+  against the released table); no I/O, the test passes the text in.
+- `src/origin.rs`: the public address (`PublicUrl`, `Origin`, `OriginSet`) and the origin of a request, with forwarded
+  headers from trusted proxies only; the app stores the addresses.
+- `ts/src/index.ts`: the TypeScript twin; the same encoding and the same refusals, with names and parameters typed.
+- `fixtures/`: the cases both languages run, and the table as Rust exports it to TypeScript.
+- `examples/openapi.rs`: how a table feeds axum and utoipa (dev-dependencies only).
 - `scripts/quality/check_url_literals.py`: the URL-literal ratchet a consumer copies; the library does not use it.
 - The rest of `scripts/` and `tests/*.py` is repository tooling and never reaches a consumer.
 
@@ -43,4 +51,7 @@ Checked by the tests:
 
 - A built path never holds a `.` or `..` segment, and a value cannot leave its segment (except a `{*rest}` tail, which
   keeps its `/`).
-- Rust and TypeScript build the same strings (`tests/practices.rs`, `ts/tests/routes.test.ts`).
+- Rust and TypeScript build the same strings and refuse the same input (`fixtures/cases.json`, run by
+  `tests/shared.rs` and `ts/tests/typed.test.ts`).
+- A wrong name or parameter in a checked call does not build (`compile_fail` doctests in `src/lib.rs`, the
+  `@ts-expect-error` lines in `ts/tests/typed.test.ts`).

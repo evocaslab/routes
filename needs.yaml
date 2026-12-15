@@ -18,8 +18,18 @@ needs:
   - {kind: tool, name: gh, contexts: [develop, release], level: required,
      why: "pull requests, issues and the template clones", check: command,
      fix: "install GitHub CLI, then: gh auth login && gh auth setup-git"}
-  - {kind: tool, name: node, contexts: [develop], level: optional, fallback: skip the markdownlint hook locally,
-     why: the markdownlint hook runs on Node, check: command, fix: install Node (fnm)}
+  - {kind: tool, name: node, min: "22", contexts: [develop, test], level: required,
+     why: the TypeScript package's type check and tests (and the markdownlint hook), check: command,
+     fix: install Node (fnm)}
+  - {kind: tool, name: pnpm, contexts: [develop, test], level: required,
+     why: installs the TypeScript package's dev dependencies from the lockfile, check: command,
+     fix: "install pnpm: https://pnpm.io/installation"}
+  - {kind: tool, name: cargo, contexts: [develop, test, release], level: required,
+     why: "builds and tests the crate (rustup takes the toolchain from rust-toolchain.toml)", check: command,
+     fix: "install rustup: https://rustup.rs"}
+  - {kind: network, hosts: [index.crates.io, static.crates.io, registry.npmjs.org], contexts: [develop, test, release],
+     level: required, why: dev-dependencies of the crate and the TypeScript package are fetched on first use,
+     check: none}
   - {kind: tool, name: tmux, contexts: [develop], level: optional, fallback: run Claude Code in a plain terminal,
      why: hosts the Claude Code sessions (just cc-1), check: command, fix: install tmux}
   - {kind: tool, name: claude, contexts: [develop], level: optional, fallback: edit by hand without agent sessions,

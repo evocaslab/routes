@@ -1,7 +1,7 @@
 ---
 name: routes
 description: Use the routes Rust crate (and its TypeScript twin) to declare every URL of a web app once, by name, and build links with a prefix and origin. Use when a Rust or Vue app depends on routes, or when you add or change a route, a link or an API URL in one.
-compatibility: routes 0.1 (git tag v0.1.0), Rust 1.85 or newer
+compatibility: routes 0.2 (git tag v0.2.0), Rust 1.85 or newer
 ---
 
 # routes
@@ -20,12 +20,26 @@ package") and the crate docs are the reference.
 1. Add the dependency as the README "Install" section shows: a git `tag`, never a branch.
 2. Declare each route once: `Route::new("item", Method::Get, "/api/v1/items/{id}")` in one `Table`; `{*rest}` takes a
    tail that keeps its `/`.
-3. Build a path with `table.path(name, &[("id", value)])`, a full link with `table.href(&base, name, params)` where
-   `base = Base::parse("https://host/prefix/")?`. Values are percent-encoded for you.
-4. A wrong name or parameter set, or a value that would make a `.` or `..` segment, is a `RouteError`: handle it,
-   do not unwrap it in a request path.
-5. Register the router from `table.routes()`; in a test assert `table.duplicate_names()` is empty.
-6. In a Vue/Vite app use `Table` and `createApiUrl(table, import.meta.env.BASE_URL)` from `@evocaslab/routes`.
+3. Build a path with `routes::path!(TABLE, "item", id = value)`, a full link with
+   `routes::href!(TABLE, &base, "item", id = value)` where `base = Base::parse("https://host/prefix/")?`: a wrong name
+   or parameter does not compile. Use `table.path(name, params)` only when the name is known at run time. Values are
+   percent-encoded for you.
+4. A value that would make a `.` or `..` segment (and, for run-time names, a wrong name or parameter set) is a
+   `RouteError`: handle it, do not unwrap it in a request path.
+5. Register each handler with `.route(routes::template!(TABLE, "item"), ...)`, and the same expression in
+   `#[utoipa::path(path = ...)]`; in a test assert `table.duplicate_names()` is empty.
+6. In a Vue/Vite app use `Table` and `createApiUrl(table, import.meta.env.BASE_URL)` from `@evocaslab/routes`, with the
+   table that Rust exports (`Table::to_typescript`) when there is a Rust server.
+
+7. To go from a path to a route (a current menu item, a link to read), use `match_path` / `is_current` (TypeScript
+   `match` / `isCurrent`) after `base.strip(pathname)`; do not write a second parser.
+
+8. For the app's own public address (invite links, mail, `Origin` checks) use `PublicUrl`, `OriginSet` and
+   `Origin::of_request` (README "The public address"); never build a link from a `Host` header.
+
+9. In a server, keep the three tests of README "Contract and drift tests" (`drift`, `probes`, `unannounced`). When you
+   remove, rename, move or close a released route, write a changelog entry that starts with "Breaking" and names it in backticks;
+   do not rewrite `routes.released` to silence the test.
 
 ## Rules
 

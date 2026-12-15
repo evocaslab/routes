@@ -2,7 +2,7 @@
 
 > Named routes for Rust web services: every path declared once by name, built with percent-encoding, an app prefix and an origin applied in one place, plus a ratchet that counts URL literals. Rust library, package `evocaslab-routes`, import name `routes`; a git dependency pinned to a tag (not on crates.io). A TypeScript twin, `@evocaslab/routes`, is in `ts/`.
 
-Install: `routes = { git = "https://github.com/evocaslab/routes", tag = "v0.1.0", package = "evocaslab-routes" }`. TypeScript: `pnpm add "github:evocaslab/routes#v0.1.0&path:/ts"`. API docs: `cargo doc --open -p evocaslab-routes` in the consuming project.
+Install: `routes = { git = "https://github.com/evocaslab/routes", tag = "v0.2.0", package = "evocaslab-routes" }`. TypeScript: `pnpm add "github:evocaslab/routes#v0.2.0&path:/ts"`. API docs: `cargo doc --open -p evocaslab-routes` in the consuming project.
 
 ## Docs
 

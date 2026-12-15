@@ -2,7 +2,7 @@
 
 | Where | What |
 | --- | --- |
-| [backlog/](backlog/README.md) | open work, one file per item (`just docs-backlog`) |
+| [backlog/](backlog/README.md) | where open work is tracked |
 | [CHORES.md](CHORES.md) | recurring work: git cleanup, backlog review, upgrades (`just docs-chores`) |
 | [runbook.md](runbook.md) | how to run, check and restart a service (stub) |
 | [incidents/](incidents/README.md) | post-incident notes |
@@ -11,6 +11,3 @@
 | [architecture/dev-flow/](architecture/dev-flow/atlas.yaml) | the path from commit to main and release (Atlas model) |
 | Maintainer questions | GitHub issues with the label `maintainer-question` (`just docs-questions`) |
 | Manual actions | GitHub issues with the label `manual-action` (`just docs-actions`) |
-
-General practices live in HQ: [evocaslab/hq `practices/`](https://github.com/evocaslab/hq/tree/main/practices),
-page [docs-backlog-changelog](https://github.com/evocaslab/hq/blob/main/practices/docs-backlog-changelog.md).

@@ -2,7 +2,7 @@
 # Registry name carries the umbrella prefix; the import name stays `routes` ([lib] below). Consumers depend through an
 # alias key: `routes = { git = "...", tag = "...", package = "evocaslab-routes" }`.
 name = "evocaslab-routes"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 # MSRV: raising it is a breaking change for consumers, note it in CHANGELOG.md.
 rust-version = "1.85"
@@ -10,8 +10,21 @@ description = "evocaslab routes: one registry of named routes for Rust web apps,
 repository = "https://github.com/evocaslab/routes"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-# Not on crates.io: `cargo publish` is refused; delivery is a git tag (HQ practices/shared-libraries.md).
-publish = false
+keywords = ["routes", "url", "registry", "axum", "openapi"]
+categories = ["web-programming"]
+# Delivery is a git tag (the org's shared-libraries practice); publishing to crates.io is the maintainer's manual step.
+# What the package holds: the code, the tests with their fixtures, and the texts.
+include = [
+    "/src",
+    "/tests",
+    "/examples",
+    "/fixtures",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+]
 
 [lib]
 name = "routes"
@@ -22,6 +35,17 @@ default = []
 
 [dependencies]
 
+# Tests and examples only, never a consumer's: they check that the templates work in axum and utoipa (utoipa 6 needs
+# a newer rustc than the MSRV above; the pinned toolchain has it).
+[dev-dependencies]
+axum = { version = "0.8", default-features = false }
+serde_json = "1"
+utoipa = "6"
+
+[[example]]
+name = "openapi"
+test = true
+
 [lints.rust]
 missing_docs = "deny"
 unsafe_code = "forbid"
@@ -31,7 +55,7 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 
 # Less debug info in dev and test builds: line tables for our crate (backtraces keep file:line), none for
-# dependencies (HQ practices/rust-build-times.md).
+# dependencies (the org's rust-build-times practice).
 [profile.dev]
 debug = "line-tables-only"
 

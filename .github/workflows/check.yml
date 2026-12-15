@@ -1,5 +1,6 @@
 # The gate on every push to main, pull request and merge-queue group: `just q-check` (fixers, cargo fmt, clippy, doc,
-# test, cargo deny, then the script checks), the same as on a dev machine. Runs on a GitHub-hosted runner only.
+# test, cargo deny, the TypeScript lint, type check, tests and audit, then the script checks), the same as on a dev machine. Runs on
+# a GitHub-hosted runner only.
 # Actions are pinned by full commit SHA (Dependabot updates the pin and the version comment together).
 name: check
 
@@ -31,9 +32,17 @@ jobs:
           persist-credentials: false
       # uv version from `required-version` in pyproject.toml; rustup installs the toolchain from rust-toolchain.toml.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: dev-flow rules
+        run: uvx prek run dev-flow --all-files
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: just,cargo-deny
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.21.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
       - name: Install the script tooling
         run: uv sync --all-groups --locked
       - name: Run the gate
