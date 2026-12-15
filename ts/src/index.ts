@@ -112,18 +112,39 @@ function isDotSegment(segment: string | undefined): boolean {
   return segment === "." || segment === "..";
 }
 
+/** The first placeholder of a template, with the text before and after it. */
+interface Placeholder {
+  readonly literal: string;
+  readonly name: string;
+  readonly keepSlash: boolean;
+  readonly tail: string;
+}
+
+/** Split a template at the `{` at `open`; `undefined` when it is malformed. */
+function split(template: string, open: number): Placeholder | undefined {
+  const literal = template.slice(0, open);
+  const close = template.indexOf("}", open);
+  if (close < 0 || literal.includes("}")) return undefined;
+  const token = template.slice(open + 1, close);
+  const keepSlash = token.startsWith("*");
+  const name = keepSlash ? token.slice(1) : token;
+  if (name === "" || name.includes("{")) return undefined;
+  return { literal, name, keepSlash, tail: template.slice(close + 1) };
+}
+
+/** The decoded value of one placeholder; `undefined` when `path()` would not accept it. */
+function captured(raw: string, keepSlash: boolean): string | undefined {
+  const value = decode(raw);
+  return keepSlash && value?.split("/").some(isDotSegment) ? undefined : value;
+}
+
 /** Fit `path` to `template`, adding the values to `found`. A malformed template fits nothing. */
 function capture(template: string, path: string, found: Map<string, string>): boolean {
   const open = template.indexOf("{");
   if (open < 0) return !template.includes("}") && template === path;
-  const literal = template.slice(0, open);
-  const close = template.indexOf("}", open);
-  if (close < 0 || literal.includes("}") || !path.startsWith(literal)) return false;
-  const token = template.slice(open + 1, close);
-  const keepSlash = token.startsWith("*");
-  const name = keepSlash ? token.slice(1) : token;
-  if (name === "" || name.includes("{")) return false;
-  const tail = template.slice(close + 1);
+  const placeholder = split(template, open);
+  if (placeholder === undefined || !path.startsWith(placeholder.literal)) return false;
+  const { literal, name, keepSlash, tail } = placeholder;
   const rest = path.slice(literal.length);
   const slash = rest.indexOf("/");
   const limit = keepSlash || slash < 0 ? rest.length : slash;
@@ -132,11 +153,9 @@ function capture(template: string, path: string, found: Map<string, string>): bo
   for (let end = 1; end <= limit; end += 1) {
     const left = rest.slice(end);
     if ((tail === "" && left !== "") || !left.startsWith(nextLiteral)) continue;
-    const value = decode(rest.slice(0, end));
-    // A tail must be a value that `path()` accepts.
-    if (value === undefined || (keepSlash && value.split("/").some(isDotSegment))) continue;
+    const value = captured(rest.slice(0, end), keepSlash);
     const earlier = found.get(name);
-    if (earlier !== undefined && earlier !== value) continue;
+    if (value === undefined || (earlier !== undefined && earlier !== value)) continue;
     found.set(name, value);
     if (capture(tail, left, found)) return true;
     if (earlier === undefined) found.delete(name);

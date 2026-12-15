@@ -199,8 +199,8 @@ write it to a file in the web app, keep it current with a test that compares the
 browser; it is not authorization, the server still protects every route. `to_typescript_as("ADMIN_ROUTES", |_| true)`
 names the constant of a second table. The file is not formatted to any formatter's settings: list it in
 `.prettierignore` (or its like), or the comparison fails after a format. The shared cases both test suites run are in
-[fixtures/](https://github.com/evocaslab/routes/tree/main/fixtures). `just q-check` runs the TypeScript type check and
-tests (needs Node and pnpm).
+[fixtures/](https://github.com/evocaslab/routes/tree/main/fixtures). `just q-check` runs the TypeScript lint, type check,
+tests and `pnpm audit` (needs Node and pnpm).
 
 ## URL-literal ratchet
 
@@ -241,6 +241,7 @@ vulnerability as [SECURITY.md](https://github.com/evocaslab/routes/blob/main/SEC
 just setup-all   # tools, hooks (needs rustup; cargo-deny, cargo-semver-checks via `cargo install --locked`)
 just q-fast      # edit loop
 just q-check     # full gate: fmt, clippy -D warnings, doc, tests, cargo-deny, TypeScript, script checks
+just ts-check    # TypeScript only: install, ESLint, type check (`ts-test`, `ts-audit`: tests, advisories)
 just release 0.3.0        # on a clean main with a green gate: tag v0.3.0 (add `push` to push it)
 ```
 

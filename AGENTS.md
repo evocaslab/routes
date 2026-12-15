@@ -133,6 +133,7 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
 | `cc-` | `claude` | `claude.just` | Claude Code sessions in tmux, Remote Control autostart |
 | `release-` | `release` | `release.just` | release checks before tagging |
+| `ts-` | `ts` | `ts.just` | the TypeScript package (`ts/`): lint, types, tests, audit |
 
 A new area gets a new module, prefix and group, an `import` in `justfile`, and a row here. Scripts are
 bash 3.2 compatible (`set -euo pipefail`, usage header, executable bit); Python helpers are uv scripts

@@ -192,6 +192,13 @@ repos:
         files: \.(rs|toml)$|^Cargo\.lock$
         pass_filenames: false
         stages: [pre-push]
+    -   id: ts-check
+        # The TypeScript package (ts/): lint and type check; tests and audit run in the gate.
+        name: ts lint and types
+        entry: just ts-check
+        language: system
+        files: ^(ts/|fixtures/|just/ts\.just$)
+        pass_filenames: false
     -   id: cargo-deny
         name: cargo deny
         entry: cargo deny check

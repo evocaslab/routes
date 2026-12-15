@@ -2,7 +2,7 @@
 # Rust stages of the gate, sourced by gate.sh (HQ practices/shared-libraries.md, "Library repo layout").
 # The prek hooks of the same names run cargo fmt/clippy on commit and the rest on push; the gate runs them itself.
 # shellcheck disable=SC2034 # read by gate.sh, which sources this file
-prek_skip=(cargo-fmt cargo-clippy cargo-doc cargo-test cargo-deny)
+prek_skip=(cargo-fmt cargo-clippy cargo-doc cargo-test cargo-deny ts-check)
 # shellcheck disable=SC2034 # as above: no Python package here, so no coverage run
 pytest_args=()
 
@@ -16,7 +16,11 @@ extra_stages() {
     stage cargo-deny cargo deny check
   fi
   # The TypeScript twin: the type check also proves the `@ts-expect-error` lines, the tests run the shared fixtures.
-  stage ts-install pnpm --dir ts install --frozen-lockfile
-  stage ts-typecheck pnpm --dir ts typecheck
-  stage ts-test pnpm --dir ts test
+  stage ts-install just ts-install
+  stage ts-lint just ts-lint
+  stage ts-typecheck just ts-typecheck
+  if [[ "$1" == "full" ]]; then
+    stage ts-test just ts-test
+    stage ts-audit just ts-audit
+  fi
 }
