@@ -1,7 +1,7 @@
 ---
 name: routes
 description: Use the routes Rust crate (and its TypeScript twin) to declare every URL of a web app once, by name, and build links with a prefix and origin. Use when a Rust or Vue app depends on routes, or when you add or change a route, a link or an API URL in one.
-compatibility: routes 0.2 (git tag v0.2.0), Rust 1.85 or newer
+compatibility: routes 0.3 (git tag v0.3.0), Rust 1.85 or newer
 ---
 
 # routes
