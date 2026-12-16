@@ -3,4 +3,4 @@ kind: component
 name: "T1 push"
 tags: [tier]
 lane: Push
-description: "prek pre-push hooks (.pre-commit-config.yaml). Blocks the push where the hooks are installed; the full gate does not run here."
+description: "prek pre-push hooks (.pre-commit-config.yaml; the cargo test hook runs the whole workspace against a throwaway Postgres). Blocks the push where the hooks are installed; the full gate does not run here."

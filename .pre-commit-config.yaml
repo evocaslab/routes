@@ -174,20 +174,20 @@ repos:
         pass_filenames: false
     -   id: cargo-clippy
         name: cargo clippy
-        entry: cargo clippy --all-targets --all-features --locked -- -D warnings
+        entry: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
         language: system
         files: \.(rs|toml)$|^Cargo\.lock$
         pass_filenames: false
     -   id: cargo-doc
         name: cargo doc
-        entry: env RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --locked
+        entry: env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked
         language: system
         files: \.(rs|toml|md)$
         pass_filenames: false
         stages: [pre-push]
     -   id: cargo-test
         name: cargo test
-        entry: cargo test --all-features --locked
+        entry: scripts/quality/with-postgres.sh cargo test --workspace --all-features --locked
         language: system
         files: \.(rs|toml)$|^Cargo\.lock$
         pass_filenames: false
@@ -203,7 +203,7 @@ repos:
         name: cargo deny
         entry: cargo deny check
         language: system
-        files: ^(Cargo\.(toml|lock)|deny\.toml)$
+        files: ^(crates/[^/]+/)?(Cargo\.(toml|lock)|deny\.toml)$
         pass_filenames: false
         stages: [pre-push]
 - repo: local

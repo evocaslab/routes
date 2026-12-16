@@ -96,9 +96,10 @@ set.is_allowed("https://example.org");                     // an `Origin` header
 ```
 
 Build one `OriginSet` per scope (the whole app, or one tenant) from what the app stored, and add the deployment's own
-setting with `with_fallback`. The crate stores nothing. Host names are ASCII: an international one is written in its
-`xn--` form, as browsers send it. In the browser, `originFromLocation()` (TypeScript) gives the page's origin for
-`Base.parse(originFromLocation() + "/app/")`.
+setting with `with_fallback`. This crate stores nothing; to keep the addresses in Postgres, add the optional
+[`routes-store`](crates/routes-store/README.md) crate (a table, its SQL and a store), or implement your own storage.
+Host names are ASCII: an international one is written in its `xn--` form, as browsers send it. In the browser,
+`originFromLocation()` (TypeScript) gives the page's origin for `Base.parse(originFromLocation() + "/app/")`.
 
 ### Checked at compile time
 
@@ -240,7 +241,7 @@ vulnerability as [SECURITY.md](https://github.com/evocaslab/routes/blob/main/SEC
 ```bash
 just setup-all   # tools, hooks (needs rustup; cargo-deny, cargo-semver-checks via `cargo install --locked`)
 just q-fast      # edit loop
-just q-check     # full gate: fmt, clippy -D warnings, doc, tests, cargo-deny, TypeScript, script checks
+just q-check     # full gate: fmt, clippy -D warnings, doc, tests (a throwaway Postgres in Docker for routes-store), cargo-deny, TypeScript, script checks
 just ts-check    # TypeScript only: install, ESLint, type check (`ts-test`, `ts-audit`: tests, advisories)
 just release 0.3.0        # on a clean main with a green gate: tag v0.3.0 (add `push` to push it)
 ```
@@ -268,6 +269,8 @@ Generated from `needs.yaml` (`needs render`).
 | `node` (tool) | develop, test | required | the TypeScript package's type check and tests (and the markdownlint hook) |
 | `pnpm` (tool) | develop, test | required | installs the TypeScript package's dev dependencies from the lockfile |
 | `cargo` (tool) | develop, test, release | required | builds and tests the crate (rustup takes the toolchain from rust-toolchain.toml) |
+| `docker` (tool) | develop, test (db-tests) | optional | the store crate's tests start a throwaway Postgres (scripts/quality/with-postgres.sh) |
+| `ROUTES_TEST_DATABASE_URL` (env) | develop, test (db-tests) | optional | reuse a running Postgres (a CI service container or a dev server) for the store crate's tests |
 | `index.crates.io,static.crates.io,registry.npmjs.org` (network) | develop, test, release | required | dev-dependencies of the crate and the TypeScript package are fetched on first use |
 | `tmux` (tool) | develop | optional | hosts the Claude Code sessions (just cc-1) |
 | `claude` (tool) | develop | optional | Claude Code is the agent that works in this repo |
