@@ -19,7 +19,7 @@ flowchart LR
     store -->|"OriginSet [function call]"| crate
     store -->|"public_origin rows [SQL]"| db[("app database [PostgreSQL]")]
     classDef service fill:#D9EAF3,stroke:#0072B2,stroke-width:2px,color:#1B1F24
-    classDef store fill:#E8F1D9,stroke:#009E73,stroke-width:2px,color:#1B1F24
+    classDef store fill:#E0ECE0,stroke:#2E7D32,stroke-width:2px,color:#1B1F24
     class server,front,crate,package,store service
     class db store
 ```
