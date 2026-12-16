@@ -6,6 +6,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `evocaslab-routes-store` (`crates/routes-store/`), an optional crate: the `routes_public_origin` table
+  (`SCHEMA_SQL`, copied into the app's own migrations), an `OriginStore` trait and `PgOriginStore` on `anchor`, with
+  one canonical address per scope enforced by the database and `origin_set(scope)` building the core `OriginSet`.
+  The core crate gains no dependency.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

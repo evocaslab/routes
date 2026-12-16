@@ -1,0 +1,40 @@
+[package]
+# The optional store for public origins: a separate crate so the core `routes` crate stays free of a database.
+# Registry name carries the umbrella prefix; the import name stays `routes_store` ([lib] below).
+name = "evocaslab-routes-store"
+version = "0.3.0"
+edition = "2024"
+# anchor (the Postgres basics) sets the floor; the core crate's own MSRV is lower.
+rust-version = "1.94"
+description = "evocaslab routes store: the public_origin table, its SQL and a Postgres store for routes' OriginSet"
+repository = "https://github.com/evocaslab/routes"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["routes", "url", "postgres", "origin"]
+categories = ["web-programming", "database"]
+include = ["/src", "/sql", "/tests", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
+
+[lib]
+name = "routes_store"
+
+# Document every cargo feature here, one comment line each, and what it pulls in.
+[features]
+default = []
+
+[dependencies]
+anchor = { version = "0.3.0", package = "evocaslab-anchor" }
+routes = { version = "0.3.0", path = "../..", package = "evocaslab-routes" }
+sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres"] }
+thiserror = "2.0.18"
+
+[dev-dependencies]
+anchor = { version = "0.3.0", package = "evocaslab-anchor", features = ["testing"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }

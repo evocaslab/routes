@@ -9,10 +9,11 @@ pytest_args=()
 extra_stages() {
   stage fix-cargo-fmt cargo fmt --all
   stage cargo-fmt cargo fmt --all --check
-  stage cargo-clippy cargo clippy --all-targets --all-features --locked -- -D warnings
+  stage cargo-clippy cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
   if [[ "$1" == "full" ]]; then
-    stage cargo-doc env RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --locked
-    stage cargo-test cargo test --all-features --locked
+    stage cargo-doc env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked
+    # The store crate's tests need a Postgres: with-postgres.sh starts a throwaway one.
+    stage cargo-test scripts/quality/with-postgres.sh cargo test --workspace --all-features --locked
     stage cargo-deny cargo deny check
   fi
   # The TypeScript twin: the type check also proves the `@ts-expect-error` lines, the tests run the shared fixtures.
