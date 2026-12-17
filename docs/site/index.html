@@ -17,13 +17,27 @@
 <header>
 <nav aria-label="Sections">
 <a href="https://docs.evocaslab.com/">evocaslab docs</a>
-<a href="#install">Install</a>
-<a href="#run">First run</a>
-<a href="#tasks">By task</a>
-<a href="#reference">Reference</a>
+<a class="in-page" href="#install">Install</a>
+<a class="in-page" href="#run">First run</a>
+<a class="in-page" href="#tasks">By task</a>
+<a class="in-page" href="#reference">Reference</a>
 <a href="https://github.com/evocaslab/routes">Source</a>
 </nav>
 </header>
+<div class="page">
+<nav class="toc" aria-labelledby="toc-title">
+<p id="toc-title">On this page</p>
+<ul>
+<li><a href="#install">Install</a></li>
+<li><a href="#run">First run</a></li>
+<li><a href="#tasks">By task</a></li>
+<li class="level-3"><a href="#path">A path inside the app</a></li>
+<li class="level-3"><a href="#link">A link under a prefix</a></li>
+<li class="level-3"><a href="#duplicates">A repeated route name</a></li>
+<li class="level-3"><a href="#typescript">A web client</a></li>
+<li><a href="#reference">Reference</a></li>
+</ul>
+</nav>
 <main>
 <h1>routes</h1>
 <p>Declare every URL of a Rust web app once, by name, and build each link, with its prefix and origin, in one place.
@@ -31,13 +45,13 @@ A TypeScript twin does the same for Vue and Vite apps. A wrong route name or pat
 
 <h2 id="install">Install</h2>
 <p>Rust 1.85 or newer. A git dependency pinned to a tag; the library is not on crates.io.</p>
-<pre><code>[dependencies]
+<pre tabindex="0"><code>[dependencies]
 routes = { git = "https://github.com/evocaslab/routes", tag = "v0.3.0", package = "evocaslab-routes" }</code></pre>
 <p>TypeScript (pnpm; the package is not on npm):</p>
-<pre><code>pnpm add "github:evocaslab/routes#v0.3.0&amp;path:/ts"</code></pre>
+<pre tabindex="0"><code>pnpm add "github:evocaslab/routes#v0.3.0&amp;path:/ts"</code></pre>
 
 <h2 id="run">First run</h2>
-<pre><code>use routes::{Base, Method, Route, Table};
+<pre tabindex="0"><code>use routes::{Base, Method, Route, Table};
 
 const ROUTES: Table = Table::new(&amp;[Route::new("item", Method::Get, "/api/v1/items/{id}")]);
 
@@ -47,19 +61,19 @@ fn main() -&gt; Result&lt;(), routes::RouteError&gt; {
     Ok(())
 }</code></pre>
 <p>It prints:</p>
-<pre><code>https://example.com/app/api/v1/items/a%20b</code></pre>
+<pre tabindex="0"><code>https://example.com/app/api/v1/items/a%20b</code></pre>
 <p class="small">The same program is <code>examples/links.rs</code>: <code>cargo run --example links</code> in a clone.</p>
 
 <h2 id="tasks">By task</h2>
 <h3 id="path">Build a path for a request inside the app</h3>
-<pre><code>ROUTES.path("item", &amp;[("id", "a b")])?  // "/api/v1/items/a%20b"</code></pre>
+<pre tabindex="0"><code>ROUTES.path("item", &amp;[("id", "a b")])?  // "/api/v1/items/a%20b"</code></pre>
 <h3 id="link">Build a link under a prefix or another origin</h3>
-<pre><code>let base = Base::parse("https://example.com/app/")?;
+<pre tabindex="0"><code>let base = Base::parse("https://example.com/app/")?;
 ROUTES.href(&amp;base, "item", &amp;[("id", "1")])?  // "https://example.com/app/api/v1/items/1"</code></pre>
 <h3 id="duplicates">Catch a repeated route name in a test</h3>
-<pre><code>assert!(ROUTES.duplicate_names().is_empty());</code></pre>
+<pre tabindex="0"><code>assert!(ROUTES.duplicate_names().is_empty());</code></pre>
 <h3 id="typescript">Build the same links in a web client</h3>
-<pre><code>const table = new Table([{ name: "item", method: "GET", path: "/api/v1/items/{id}" }]);
+<pre tabindex="0"><code>const table = new Table([{ name: "item", method: "GET", path: "/api/v1/items/{id}" }]);
 const apiUrl = createApiUrl(table, import.meta.env.BASE_URL);
 apiUrl("item", { id: "a b" });  // "/app/api/v1/items/a%20b" when BASE_URL is "/app/"</code></pre>
 
@@ -75,6 +89,7 @@ apiUrl("item", { id: "a b" });  // "/app/api/v1/items/a%20b" when BASE_URL is "/
 </ul>
 <p>API docs for the version you pinned, in your own project: <code>cargo doc --open -p evocaslab-routes</code>.</p>
 </main>
+</div>
 <footer>
 <p class="small">Dual licensed under MIT or Apache-2.0, at your option.
 <a href="https://github.com/evocaslab/routes/blob/main/SECURITY.md">Security policy</a>,
