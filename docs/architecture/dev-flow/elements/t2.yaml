@@ -3,4 +3,4 @@ kind: component
 name: "T2 landing gate"
 tags: [tier]
 lane: Land
-description: "just q-check on the branch merged with origin/main, plus just q-integrity, run by whoever lands."
+description: "just q-check on the branch merged with origin/main, plus just q-integrity, run by whoever lands. In CI (check.yml) cargo's build outputs and pnpm's store (keyed by ts/pnpm-lock.yaml) are cached."
