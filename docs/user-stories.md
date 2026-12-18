@@ -20,6 +20,8 @@ same expected strings; the origin resolver is the backlog item `B-261211-origin-
 | US-8 | have a wrong name or parameter refused when the code is built | web app | built |
 | US-9 | declare the table once for the server and the web front end | web app | built |
 | US-10 | find the route of a path, with its parameters | web app | built |
+| US-11 | know when the service and the table differ | web app | built |
+| US-12 | not break a released route without saying so | web app | built |
 
 ## US-1: declare every route once and ask for it by name
 
