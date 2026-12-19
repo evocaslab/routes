@@ -2,4 +2,4 @@
 
 # A library: released by an annotated tag vX.Y.Z (`just release <version>`), consumed by that tag.
 kind = "library"
-tool = "0.4.0"
+tool = "0.5.0"
