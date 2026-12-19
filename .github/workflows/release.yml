@@ -1,5 +1,5 @@
-# On a version tag (cut by `just release <version>` from a green main): check the tag, create a GitHub release with
-# generated notes, and publish to crates.io and npm. Publishing is off until the maintainer sets the repository
+# On a version tag (cut by `just release <version>` from a green main): check the tag, create a GitHub release from
+# CHANGELOG.md, and publish to crates.io and npm. Publishing is off until the maintainer sets the repository
 # variables PUBLISH_CRATES and PUBLISH_NPM to `true`; consumers can always pin the git tag.
 # Both registries take trusted publishing (OIDC). A first release needs a token, because a trusted publisher can only
 # be added to an existing package: the secret CARGO_REGISTRY_TOKEN of the environment crates-io, or NPM_TOKEN of the
@@ -50,13 +50,56 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Create the release, unless it exists
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+
+          if [ ! -f CHANGELOG.md ]; then
+            echo "CHANGELOG.md not found" >&2
+            exit 1
+          fi
+
+          awk -v ver="$version" '
+            /^## / {
+              if (in_section) { exit }
+              rest = substr($0, 4)
+              if (rest == ver || substr(rest, 1, length(ver) + 1) == ver " " ||
+                  rest == "[" ver "]" || substr(rest, 1, length(ver) + 3) == "[" ver "] ") {
+                in_section = 1
+                next
+              }
+            }
+            in_section && /^\[[^]]+\]:[[:space:]]/ { exit }
+            in_section { print }
+          ' CHANGELOG.md > "$notes_file"
+
+          if ! grep -q '[^[:space:]]' "$notes_file"; then
+            echo "CHANGELOG.md has no non-empty section for ${version}" >&2
+            exit 1
+          fi
+
+          prev="$(git describe --tags --abbrev=0 --match 'v*' "${tag}^" 2>/dev/null || true)"
+          if [ -n "$prev" ]; then
+            printf '\nFull Changelog: https://github.com/%s/compare/%s...%s\n' \
+              "$GITHUB_REPOSITORY" "$prev" "$tag" >> "$notes_file"
+          fi
+      - name: Create or update the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
-              --generate-notes --verify-tag
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --notes-file "$notes_file"
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --notes-file "$notes_file" --verify-tag
           fi
 
   publish:
