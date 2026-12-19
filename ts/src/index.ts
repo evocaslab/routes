@@ -207,7 +207,10 @@ export class Base {
       prefix = text.slice(origin.length);
     }
     if (/[?#\s]/.test(prefix) || prefix.startsWith("//")) throw new RouteError("bad-base", text);
-    return new Base(origin, prefix.replace(/\/+$/, ""));
+    // A loop, not `/\/+$/`: that pattern takes quadratic time on a long run of `/` that does not end the string.
+    let end = prefix.length;
+    while (prefix[end - 1] === "/") end -= 1;
+    return new Base(origin, prefix.slice(0, end));
   }
 
   /** Put the origin and prefix in front of a path that starts with `/`. */

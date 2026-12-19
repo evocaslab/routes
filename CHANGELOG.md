@@ -13,6 +13,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   one canonical address per scope enforced by the database and `origin_set(scope)` building the core `OriginSet`.
   The core crate gains no dependency.
 
+### Fixed
+
+- TypeScript `Base.parse` no longer takes quadratic time on a base with a long run of `/` inside it.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added
