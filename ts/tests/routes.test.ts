@@ -98,6 +98,12 @@ describe("Base", () => {
     expect(table.href(Base.root, "health")).toBe("/-/api/v1/health");
   });
 
+  it("drops every trailing slash, in linear time on a long run of slashes", () => {
+    expect(Base.parse("/app///").join("/items")).toBe("/app/items");
+    const inner = `/a${"/".repeat(200_000)}b`;
+    expect(Base.parse(inner).prefix).toBe(inner);
+  }, 1000);
+
   it("refuses a bad base", () => {
     for (const text of ["", "app","ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f"]) {
       expect(kindOf(() => Base.parse(text)), text).toBe("bad-base");
