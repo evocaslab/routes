@@ -1,5 +1,6 @@
 # evocaslab/routes's path of a change as an Atlas model (the org's dev-flow practice). Hand-written: a starting model
 # from repo-template, to be kept in step with the hooks, recipes and workflows it describes.
+# Checked against the hooks on 2026-12-19 (docs-layout added; no tier or step changed).
 format: atlas/0
 workspace: dev-flow
 title: "routes dev flow: tiers and release"

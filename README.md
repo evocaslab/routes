@@ -24,6 +24,12 @@ Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pi
 routes = { package = "evocaslab-routes", version = "0.3", git = "https://github.com/evocaslab/routes", tag = "v0.3.0" }
 ```
 
+## In plain words
+
+Web apps often repeat the same URL paths in both the Rust server and the TypeScript frontend, so changing a path in one place can silently break links or API calls in the other. **routes** acts like one shared phonebook: you declare every address once in a single table, and both the server and the web app ask for links by name instead of typing raw URL strings. The Rust table can also export the matching TypeScript module, so both sides stay in sync. Use it when you run a Rust web service with a TypeScript frontend or want checked links across your app; skip it for a small script or static page with only a couple of fixed URLs.
+
+For example, instead of writing `"/api/v1/items/" + id` in several places, you register `"item"` once as `"/api/v1/items/{id}"` and ask for `"item"` with `id = 7` to get `"/api/v1/items/7"` in both Rust and TypeScript.
+
 ## Use
 
 Declare every route once, ask for it by name:
@@ -226,7 +232,7 @@ agent's skills directory (for Claude Code, `.claude/skills/`) to use it. This re
 ## Upgrading
 
 1. Change the version in your `Cargo.toml` or `package.json` and update the lockfile.
-2. Read [CHANGELOG.md](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md) between the two versions, the __Migration__ lines first.
+2. Read [CHANGELOG.md](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md) between the two versions, the **Migration** lines first.
 3. Run your tests; if they fail, stay on the old version and open an issue.
 
 A fix needed in the library is a branch here and a new patch release, never a `[patch]` in the consumer.
