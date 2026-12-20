@@ -260,3 +260,60 @@ fn an_origin_header_is_allowed_only_when_configured() {
         assert!(!set.is_allowed(other), "{other}");
     }
 }
+
+#[test]
+fn origin_error_display_messages_are_kept() {
+    assert_eq!(
+        OriginError::Malformed.to_string(),
+        "not an address: want `http(s)://host[:port][/path]`"
+    );
+    assert_eq!(
+        OriginError::InsecureHttp.to_string(),
+        "plain `http` is accepted for this machine only: use `https`"
+    );
+    assert_eq!(
+        OriginError::NonAsciiHost.to_string(),
+        "the host name is not ASCII: write it in its `xn--` form"
+    );
+}
+
+#[test]
+fn origin_host_returns_normalized_host_without_scheme_or_port() {
+    let origin = Origin::parse("https://App.Example.org:8443/", Http::LocalOnly).unwrap();
+    assert_eq!(origin.host(), "app.example.org");
+    let ipv6 = Origin::parse("https://[2001:DB8::1]:8443", Http::LocalOnly).unwrap();
+    assert_eq!(ipv6.host(), "[2001:db8::1]");
+}
+
+#[test]
+fn public_url_display_formats_normalized_url() {
+    assert_eq!(
+        url("https://Example.org/app/").to_string(),
+        "https://example.org/app"
+    );
+}
+
+#[test]
+fn unsafe_characters_in_path_are_refused() {
+    for text in [
+        "https://app.example.org/a b",
+        "https://app.example.org/a\x07b",
+    ] {
+        assert_eq!(
+            PublicUrl::parse(text, Http::Any),
+            Err(OriginError::Malformed),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn hex_last_label_host_is_refused() {
+    for text in ["https://app.0x1", "https://app.0X1"] {
+        assert_eq!(
+            PublicUrl::parse(text, Http::Any),
+            Err(OriginError::Malformed),
+            "{text}"
+        );
+    }
+}
