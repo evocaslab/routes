@@ -278,6 +278,9 @@ fn origin_drift_reports_missing_addresses_and_unused_entries() {
         "[2001:db8::1]",
         "OLD.EXAMPLE.ORG.",
         "old.example.org",
+        "",
+        "   ",
+        ".",
     ]);
     assert!(!drift.is_empty());
     assert_eq!(drift.missing, [url("https://missing.example.org/portal")]);
@@ -288,6 +291,7 @@ fn origin_drift_reports_missing_addresses_and_unused_entries() {
         "alias.example.org",
         "missing.example.org",
         "[2001:db8::1]",
+        "",
     ]);
     assert!(clean.is_empty());
     assert!(OriginSet::default().drift(Vec::<String>::new()).is_empty());

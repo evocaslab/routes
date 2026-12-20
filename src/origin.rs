@@ -359,9 +359,10 @@ impl OriginSet {
 
     /// Compare the configured addresses with the hosts of DNS records or a tunnel's ingress rules.
     ///
-    /// Entries are matched as ASCII hostnames, ignoring case and any trailing `.`. Each configured address whose
-    /// [`Origin::host`] has no matching entry is reported in [`OriginDrift::missing`]; each distinct entry that no
-    /// configured address uses is reported in [`OriginDrift::unused`].
+    /// Entries are matched as ASCII hostnames, ignoring case and any trailing `.`. Blank entries (such as a
+    /// tunnel's catch-all rule with no hostname) are ignored. Each configured address whose [`Origin::host`] has
+    /// no matching entry is reported in [`OriginDrift::missing`]; each distinct entry that no configured address
+    /// uses is reported in [`OriginDrift::unused`].
     ///
     /// ```
     /// use routes::{Http, OriginSet, PublicUrl};
@@ -389,7 +390,7 @@ impl OriginSet {
                 .trim()
                 .trim_end_matches('.')
                 .to_ascii_lowercase();
-            if !normalized.contains(&host) {
+            if !host.is_empty() && !normalized.contains(&host) {
                 normalized.push(host);
             }
         }
