@@ -55,7 +55,7 @@ mod origin;
 
 pub use contract::{Change, ChangeKind, Drift};
 pub use matching::Matched;
-pub use origin::{Http, Origin, OriginError, OriginSet, PublicUrl};
+pub use origin::{Http, Origin, OriginDrift, OriginError, OriginSet, PublicUrl};
 
 use std::fmt::{self, Write as _};
 

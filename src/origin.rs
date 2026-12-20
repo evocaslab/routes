@@ -233,6 +233,24 @@ impl fmt::Display for PublicUrl {
     }
 }
 
+/// How a scope's configured addresses and its DNS or tunnel entries differ ([`OriginSet::drift`]).
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct OriginDrift {
+    /// Configured public addresses whose host has no DNS or tunnel entry.
+    pub missing: Vec<PublicUrl>,
+    /// DNS or tunnel entries that no configured public address uses.
+    pub unused: Vec<String>,
+}
+
+impl OriginDrift {
+    /// Whether the configured addresses and the entries agree.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.missing.is_empty() && self.unused.is_empty()
+    }
+}
+
 /// The addresses of one scope (the whole app, or one tenant): the main one and its aliases.
 ///
 /// The app stores them; build the set from what it loaded. A link made with no request uses [`OriginSet::main`]; an
@@ -284,6 +302,11 @@ impl OriginSet {
         self.main.as_ref()
     }
 
+    /// Every configured address, the main one first.
+    pub fn urls(&self) -> impl Iterator<Item = &PublicUrl> {
+        self.main.iter().chain(&self.aliases)
+    }
+
     /// `path` on every address, the main one first, each link once: what an OAuth provider takes as redirect URIs.
     /// The same path on [`OriginSet::main`] is the link for a mail, so the two come from one list.
     ///
@@ -304,7 +327,7 @@ impl OriginSet {
     /// ```
     pub fn links(&self, path: &str) -> Result<Vec<String>, OriginError> {
         let mut links = Vec::new();
-        for url in self.main.iter().chain(&self.aliases) {
+        for url in self.urls() {
             let link = url.link(path)?;
             if !links.contains(&link) {
                 links.push(link);
@@ -316,10 +339,7 @@ impl OriginSet {
     /// The configured address at this origin, the main one first.
     #[must_use]
     pub fn find(&self, origin: &Origin) -> Option<&PublicUrl> {
-        self.main
-            .iter()
-            .chain(&self.aliases)
-            .find(|url| url.origin() == origin)
+        self.urls().find(|url| url.origin() == origin)
     }
 
     /// The address for an answer to a request: the configured one at the origin it named, else the main one.
@@ -335,6 +355,56 @@ impl OriginSet {
     pub fn is_allowed(&self, origin: &str) -> bool {
         // The set already holds only what its scheme rule accepted.
         Origin::parse(origin, Http::Any).is_ok_and(|origin| self.find(&origin).is_some())
+    }
+
+    /// Compare the configured addresses with the hosts of DNS records or a tunnel's ingress rules.
+    ///
+    /// Entries are matched as ASCII hostnames, ignoring case and any trailing `.`. Each configured address whose
+    /// [`Origin::host`] has no matching entry is reported in [`OriginDrift::missing`]; each distinct entry that no
+    /// configured address uses is reported in [`OriginDrift::unused`].
+    ///
+    /// ```
+    /// use routes::{Http, OriginSet, PublicUrl};
+    ///
+    /// let url = |text| PublicUrl::parse(text, Http::LocalOnly);
+    /// let set = OriginSet::new(
+    ///     Some(url("https://app.example.org")?),
+    ///     [url("https://missing.example.org/app")?],
+    /// );
+    /// let drift = set.drift(["APP.EXAMPLE.ORG.", "old.example.org"]);
+    /// assert_eq!(drift.missing, [url("https://missing.example.org/app")?]);
+    /// assert_eq!(drift.unused, ["old.example.org"]);
+    /// # Ok::<(), routes::OriginError>(())
+    /// ```
+    #[must_use]
+    pub fn drift<I>(&self, entries: I) -> OriginDrift
+    where
+        I: IntoIterator,
+        I::Item: AsRef<str>,
+    {
+        let mut normalized: Vec<String> = Vec::new();
+        for entry in entries {
+            let host = entry
+                .as_ref()
+                .trim()
+                .trim_end_matches('.')
+                .to_ascii_lowercase();
+            if !normalized.contains(&host) {
+                normalized.push(host);
+            }
+        }
+        let mut missing = Vec::new();
+        for url in self.urls() {
+            if !normalized.iter().any(|host| host == url.origin().host()) && !missing.contains(url)
+            {
+                missing.push(url.clone());
+            }
+        }
+        let unused = normalized
+            .into_iter()
+            .filter(|host| !self.urls().any(|url| url.origin().host() == host))
+            .collect();
+        OriginDrift { missing, unused }
     }
 }
 
