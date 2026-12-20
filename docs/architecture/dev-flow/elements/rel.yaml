@@ -3,4 +3,4 @@ kind: component
 name: "Release"
 tags: [tier, final]
 lane: Release
-description: "just release <version> from a green main: checks, then an annotated tag vX.Y.Z. Tags are never moved or deleted; a bad release is superseded by the next patch."
+description: "just release <version> from a green main: checks, then an annotated tag vX.Y.Z; release.yml takes the GitHub release notes from CHANGELOG.md.Tags are never moved or deleted; a bad release is superseded by the next patch."
