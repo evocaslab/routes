@@ -24,4 +24,5 @@ Install, the full API and the upgrade notes:
 [README](https://github.com/evocaslab/routes/blob/main/README.md),
 [CHANGELOG](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md).
 
-License: `MIT OR Apache-2.0`, at your option.
+License: code `MIT OR Apache-2.0`, at your option; documentation CC BY 4.0. The name and logo are not licensed
+([TRADEMARKS.md](https://github.com/evocaslab/routes/blob/main/TRADEMARKS.md)).
