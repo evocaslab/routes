@@ -175,6 +175,12 @@ from the text above, this section wins.
 - Run the gate as a background job with `just q-gate-bg` and read it with `just q-gate-result`, never a hand-rolled
   `just q-check > log; tail` chain ([HQ prepared-commands](https://github.com/evocaslab/hq/blob/main/practices/prepared-commands.md)).
 
+## Licences
+
+Code, schemas and examples are `MIT OR Apache-2.0`, texts CC BY 4.0, the name and icon are not licensed
+(`TRADEMARKS.md`); the holder is EvoCASLab. `REUSE.toml` says which file is which: label new and third-party material
+there and check it with `uvx reuse lint` (also a commit hook).
+
 ## Tasks live in HQ
 
 This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`).
