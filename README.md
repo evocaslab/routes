@@ -172,7 +172,8 @@ A change is announced by one entry of the newest changelog section (the first le
 route in backticks and starts with "Breaking", or stands under a "Breaking" heading of level three.
 
 Redirect URIs and mail links come from the same list: `set.links("/auth/callback")` is the callback on every address of
-an `OriginSet`, main first, and `set.main()` makes the link for a mail.
+an `OriginSet`, main first, and `set.main()` makes the link for a mail. `set.drift(entries)` compares the configured
+addresses with DNS record or tunnel hostnames (`OriginDrift::missing` and `OriginDrift::unused`).
 
 ## TypeScript package
 
