@@ -5,5 +5,8 @@ routes is dual licensed: you may use it under either of
 
 at your option. SPDX: MIT OR Apache-2.0.
 
+This covers the code, schemas and examples. The documentation is licensed under CC BY 4.0. The name and logo are not
+licensed: https://github.com/evocaslab/routes/blob/main/TRADEMARKS.md
+
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as
 defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
