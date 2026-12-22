@@ -240,8 +240,12 @@ A fix needed in the library is a branch here and a new patch release, never a `[
 
 ## License
 
-`MIT OR Apache-2.0`, at your option: [LICENSE](https://github.com/evocaslab/routes/blob/main/LICENSE). Report a
-vulnerability as [SECURITY.md](https://github.com/evocaslab/routes/blob/main/SECURITY.md) says.
+Code, schemas and examples: `MIT OR Apache-2.0`, at your option:
+[LICENSE](https://github.com/evocaslab/routes/blob/main/LICENSE). Documentation: CC BY 4.0. The name and logo are not
+licensed; see [TRADEMARKS.md](https://github.com/evocaslab/routes/blob/main/TRADEMARKS.md). Which file has which
+licence: [REUSE.toml](https://github.com/evocaslab/routes/blob/main/REUSE.toml). Contributions:
+[CONTRIBUTING.md](https://github.com/evocaslab/routes/blob/main/CONTRIBUTING.md). Report a vulnerability as
+[SECURITY.md](https://github.com/evocaslab/routes/blob/main/SECURITY.md) says.
 
 ## Develop
 

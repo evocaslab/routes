@@ -15,6 +15,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   one canonical address per scope enforced by the database and `origin_set(scope)` building the core `OriginSet`.
   The core crate gains no dependency.
 
+### Changed
+
+- The documentation is now under CC BY 4.0; code, schemas and examples stay `MIT OR Apache-2.0`. The name and icon are
+  not licensed (`TRADEMARKS.md`). `REUSE.toml` says which file is which.
+
 ### Fixed
 
 - TypeScript `Base.parse` no longer takes quadratic time on a base with a long run of `/` inside it.
