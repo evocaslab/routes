@@ -170,3 +170,14 @@ fn decode(raw: &str) -> Option<String> {
     }
     String::from_utf8(out).ok()
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{Method, Route, Table};
+
+    #[test]
+    fn rejects_empty_placeholder_name() {
+        const ROUTES: Table = Table::new(&[Route::new("empty", Method::Get, "/items/{}")]);
+        assert_eq!(ROUTES.match_path("/items/abc"), None);
+    }
+}
