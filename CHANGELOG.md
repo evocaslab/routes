@@ -8,10 +8,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `OriginSet::drift` (`OriginDrift`) and `OriginSet::urls`: compare configured public addresses against DNS record or
+  tunnel hostnames (`missing` addresses and `unused` entries), with no I/O.
 - `evocaslab-routes-store` (`crates/routes-store/`), an optional crate: the `routes_public_origin` table
   (`SCHEMA_SQL`, copied into the app's own migrations), an `OriginStore` trait and `PgOriginStore` on `anchor`, with
   one canonical address per scope enforced by the database and `origin_set(scope)` building the core `OriginSet`.
   The core crate gains no dependency.
+
+### Changed
+
+- The documentation is now under CC BY 4.0; code, schemas and examples stay `MIT OR Apache-2.0`. The name and icon are
+  not licensed (`TRADEMARKS.md`). `REUSE.toml` says which file is which.
 
 ### Fixed
 
