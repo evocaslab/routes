@@ -317,3 +317,40 @@ fn hex_last_label_host_is_refused() {
         );
     }
 }
+
+#[test]
+fn origin_drift_reports_missing_addresses_and_unused_entries() {
+    let set = OriginSet::new(
+        Some(url("https://main.example.org/app")),
+        [
+            url("https://alias.example.org:8443"),
+            url("https://missing.example.org/portal"),
+            url("https://[2001:DB8::1]"),
+        ],
+    );
+    let drift = set.drift([
+        "MAIN.EXAMPLE.ORG.",
+        "main.example.org",
+        "alias.example.org",
+        "[2001:db8::1]",
+        "OLD.EXAMPLE.ORG.",
+        "old.example.org",
+        "",
+        "   ",
+        ".",
+    ]);
+    assert!(!drift.is_empty());
+    assert_eq!(drift.missing, [url("https://missing.example.org/portal")]);
+    assert_eq!(drift.unused, ["old.example.org"]);
+
+    let clean = set.drift([
+        "main.example.org",
+        "alias.example.org",
+        "missing.example.org",
+        "[2001:db8::1]",
+        "",
+    ]);
+    assert!(clean.is_empty());
+    assert!(OriginSet::default().drift(Vec::<String>::new()).is_empty());
+    assert_eq!(set.urls().count(), 4);
+}

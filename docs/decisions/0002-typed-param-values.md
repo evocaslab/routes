@@ -1,5 +1,5 @@
 ---
-id: "0001"
+id: "0002"
 status: proposed
 date: 2026-12-20
 reopen_when: A consumer app needs typed path parameters (int, uuid) in routes and selects Option A or Option B.
