@@ -1,6 +1,6 @@
 # routes-store
 
-The optional, database-backed part of [routes](../../README.md)' public addresses: the `routes_public_origin` table,
+The optional, database-backed part of [routes](https://github.com/evocaslab/routes#readme)' public addresses: the `routes_public_origin` table,
 its SQL, an `OriginStore` trait and a Postgres store. The core crate stays free of a database; an app that does not
 store its addresses does not depend on this crate.
 

@@ -220,6 +220,16 @@ fn a_service_that_drifts_from_the_table_is_reported() {
 }
 
 #[test]
+fn configured_public_addresses_and_dns_or_tunnel_entries_report_drift() {
+    let main = PublicUrl::parse("https://app.example.org", Http::LocalOnly).unwrap();
+    let missing = PublicUrl::parse("https://new.example.org/app", Http::LocalOnly).unwrap();
+    let set = OriginSet::new(Some(main), [missing.clone()]);
+    let drift = set.drift(["app.example.org", "old.example.org"]);
+    assert_eq!(drift.missing, [missing]);
+    assert_eq!(drift.unused, ["old.example.org"]);
+}
+
+#[test]
 fn a_removed_route_is_reported_until_the_changelog_calls_it_breaking() {
     // The released table had one route more than today's.
     let snapshot = ROUTES.snapshot().unwrap();

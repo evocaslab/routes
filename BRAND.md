@@ -4,6 +4,8 @@ routes is a shared Rust library of EvoCASLab (with a TypeScript twin in `ts/`). 
 the plain word **routes** and follows the lab's umbrella brand
 ([evocaslab/site `docs/brand.md`](https://github.com/evocaslab/site/blob/main/docs/brand.md)).
 
+The machine-readable part is [brand/brand.yaml](brand/brand.yaml).
+
 ## Name
 
 **routes**, always lower-case, in text and in code (`routes = { git = ... }`, `use routes::...`). A route is a named
