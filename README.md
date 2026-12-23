@@ -287,7 +287,6 @@ Generated from `needs.yaml` (`needs render`).
 | `docker` (tool) | develop, test (db-tests) | optional | the store crate's tests start a throwaway Postgres (scripts/quality/with-postgres.sh) |
 | `ROUTES_TEST_DATABASE_URL` (env) | develop, test (db-tests) | optional | reuse a running Postgres (a CI service container or a dev server) for the store crate's tests |
 | `index.crates.io,static.crates.io,registry.npmjs.org` (network) | develop, test, release | required | dev-dependencies of the crate and the TypeScript package are fetched on first use |
-| `tmux` (tool) | develop | optional | hosts the Claude Code sessions (just cc-1) |
 | `claude` (tool) | develop | optional | Claude Code is the agent that works in this repo |
 | `pypi.org,files.pythonhosted.org,github.com` (network) | develop, test, release | required | uv sync and the hook repos are fetched on first use; later runs work offline |
 <!-- needs:end -->
