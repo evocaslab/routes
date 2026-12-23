@@ -3,6 +3,10 @@
 Named routes for Rust and TypeScript: every path is declared once and asked for by name. Docs:
 <https://docs.evocaslab.com/routes/>.
 
+Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; [CHANGELOG.md](CHANGELOG.md) marks
+breaking changes with a **Migration** line. How it is built: [ARCHITECTURE.md](ARCHITECTURE.md). Why it is so:
+[decision records](docs/decisions/).
+
 ## Install
 
 The packages are [`evocaslab-routes`](https://crates.io/crates/evocaslab-routes) (Rust, `use routes::`) and
@@ -172,7 +176,8 @@ A change is announced by one entry of the newest changelog section (the first le
 route in backticks and starts with "Breaking", or stands under a "Breaking" heading of level three.
 
 Redirect URIs and mail links come from the same list: `set.links("/auth/callback")` is the callback on every address of
-an `OriginSet`, main first, and `set.main()` makes the link for a mail.
+an `OriginSet`, main first, and `set.main()` makes the link for a mail. `set.drift(entries)` compares the configured
+addresses with DNS record or tunnel hostnames (`OriginDrift::missing` and `OriginDrift::unused`).
 
 ## TypeScript package
 
@@ -239,8 +244,12 @@ A fix needed in the library is a branch here and a new patch release, never a `[
 
 ## License
 
-`MIT OR Apache-2.0`, at your option: [LICENSE](https://github.com/evocaslab/routes/blob/main/LICENSE). Report a
-vulnerability as [SECURITY.md](https://github.com/evocaslab/routes/blob/main/SECURITY.md) says.
+Code, schemas and examples: `MIT OR Apache-2.0`, at your option:
+[LICENSE](https://github.com/evocaslab/routes/blob/main/LICENSE). Documentation: CC BY 4.0. The name and logo are not
+licensed; see [TRADEMARKS.md](https://github.com/evocaslab/routes/blob/main/TRADEMARKS.md). Which file has which
+licence: [REUSE.toml](https://github.com/evocaslab/routes/blob/main/REUSE.toml). Contributions:
+[CONTRIBUTING.md](https://github.com/evocaslab/routes/blob/main/CONTRIBUTING.md). Report a vulnerability as
+[SECURITY.md](https://github.com/evocaslab/routes/blob/main/SECURITY.md) says.
 
 ## Develop
 

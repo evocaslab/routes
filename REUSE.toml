@@ -1,0 +1,35 @@
+version = 1
+
+# The last matching table wins, so the narrow ones come after the catch-all.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 EvoCASLab"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+[[annotations]]
+path = ["**.md", "docs/**"]
+SPDX-FileCopyrightText = "2026 EvoCASLab"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Code and machine-readable files that live under docs/.
+[[annotations]]
+path = [
+    "docs/architecture/**.yaml",
+    "docs/site/*.css",
+    "docs/site/layout.css.sha256",
+    "docs/url-literals.example.toml",
+]
+SPDX-FileCopyrightText = "2026 EvoCASLab"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+# Pinned copy from https://github.com/evocaslab/ui, which was MIT at the copied commit (see the file's header).
+[[annotations]]
+path = ["docs/site/layout.css"]
+SPDX-FileCopyrightText = "2026 EvoCASLab"
+SPDX-License-Identifier = "MIT"
+
+# Name and icon: see TRADEMARKS.md.
+[[annotations]]
+path = ["brand/**", "docs/site/*.svg"]
+SPDX-FileCopyrightText = "2026 EvoCASLab"
+SPDX-License-Identifier = "LicenseRef-Brand"
