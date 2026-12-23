@@ -10,3 +10,10 @@ additional terms or conditions.
 
 Every commit of an outside contribution carries a `Signed-off-by` line (`git commit --signoff`): with it you certify
 the [Developer Certificate of Origin 1.1](https://developercertificate.org/). There is no contributor agreement.
+
+## Publishing to the registries
+
+`.github/workflows/release.yml` runs on a version tag. Its publish jobs do nothing until the repository variable
+`PUBLISH_CRATES` (crates.io, environment `crates-io`) or `PUBLISH_NPM` (npm with provenance, environment `npm`) is
+`true`. A first release needs the environment secret `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN`; after it, set up trusted
+publishing and delete the secret.
