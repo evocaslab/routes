@@ -3,4 +3,4 @@ kind: component
 name: "T0 commit"
 tags: [tier]
 lane: Commit
-description: "prek pre-commit hooks on the changed files (.pre-commit-config.yaml). Blocks the commit. The `ts-check` hook lints and type checks ts/. The `dossier` hook checks docs/user-stories.md. The `reuse` hook checks that every file has a licence (REUSE.toml). The `dev-flow` hook runs `tierline check` on the flow's wiring."
+description: "prek pre-commit hooks on the changed files (.pre-commit-config.yaml). Blocks the commit. The `ts-check` hook lints and type checks ts/. The `dossier` hook runs `dossier check` (dossier.yaml). The `reuse` hook checks that every file has a licence (REUSE.toml). The `dev-flow` hook runs `tierline check` on the flow's wiring."

@@ -54,7 +54,7 @@ assert_eq!(ROUTES.href(&base, "item", &[("id", "1")])?, "https://example.com/app
 is a `RouteError`, never a panic, and so is a path that would hold a `.` or `..` segment. `Table::routes()` lists the
 table; `duplicate_names()` is for a test. `routes::with_query(&url, &[("next", "/a?b=1")])` appends an encoded query.
 
-More in [examples/](https://github.com/evocaslab/routes/tree/main/examples) (`cargo run --example links`) and `cargo doc --open`.
+More in [examples/](examples) (`cargo run --example links`) and `cargo doc --open`.
 
 ### From a path back to the route
 
@@ -87,7 +87,7 @@ routes the browser should not list out with `to_typescript_where`.
 
 ### The public address
 
-Links made with no request (invites, mail, jobs) need a configured address, because behind a proxy the `Host` header
+Links made with no request (invites, emails, jobs) need a configured address, because behind a proxy the `Host` header
 says nothing reliable.
 
 ```rust
@@ -150,7 +150,7 @@ method: give each operation on a path its own name, and register them on the one
 routes has no dependency on either. With utoipa (6) an expression in `path = ...` carries no placeholder names, so
 list them in `params(...)`. To check a table against an `openapi.json` from any generator, give its operations to
 `Table::drift` in a test:
-[examples/openapi.rs](https://github.com/evocaslab/routes/blob/main/examples/openapi.rs) has both
+[examples/openapi.rs](examples/openapi.rs) has both
 (`cargo test --example openapi`).
 
 ### Contract and drift tests
@@ -175,8 +175,8 @@ route is a breaking change, and so is a released route that now needs a permissi
 A change is announced by one entry of the newest changelog section (the first level-2 heading) that names the released
 route in backticks and starts with "Breaking", or stands under a "Breaking" heading of level three.
 
-Redirect URIs and mail links come from the same list: `set.links("/auth/callback")` is the callback on every address of
-an `OriginSet`, main first, and `set.main()` makes the link for a mail. `set.drift(entries)` compares the configured
+Redirect URIs and email links come from the same list: `set.links("/auth/callback")` is the callback on every address of
+an `OriginSet`, main first, and `set.main()` makes the link for an email. `set.drift(entries)` compares the configured
 addresses with DNS record or tunnel hostnames (`OriginDrift::missing` and `OriginDrift::unused`).
 
 ## TypeScript package
@@ -211,7 +211,7 @@ write it to a file in the web app, keep it current with a test that compares the
 browser; it is not authorization, the server still protects every route. `to_typescript_as("ADMIN_ROUTES", |_| true)`
 names the constant of a second table. The file is not formatted to any formatter's settings: list it in
 `.prettierignore` (or its like), or the comparison fails after a format. The shared cases both test suites run are in
-[fixtures/](https://github.com/evocaslab/routes/tree/main/fixtures). `just q-check` runs the TypeScript lint, type check,
+[fixtures/](fixtures). `just q-check` runs the TypeScript lint, type check,
 tests and `pnpm audit` (needs Node and pnpm).
 
 ## URL-literal ratchet
@@ -220,24 +220,24 @@ tests and `pnpm audit` (needs Node and pnpm).
 are among the `roots`, and `` `${API}...` `` for the `prefixes` you list) outside the registry files and Rust `#[cfg(test)]` modules, and
 compares each file with a committed baseline: a file above its count fails, a file below it needs `--lower`, so the
 count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
-[docs/url-literals.example.toml](https://github.com/evocaslab/routes/blob/main/docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
+[docs/url-literals.example.toml](docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
 registry files and other exclusions with reasons), run `--lower` once to record the baseline, then run
 `scripts/quality/check_url_literals.py --against origin/main` as a gate stage.
 
 ## Use with AI agents
 
 The repo ships one agent skill,
-[skills/routes/SKILL.md](https://github.com/evocaslab/routes/blob/main/skills/routes/SKILL.md): how an agent declares
+[skills/routes/SKILL.md](skills/routes/SKILL.md): how an agent declares
 routes and builds links with routes. It runs no scripts and fetches nothing. Copy the `skills/routes` folder into your
 agent's skills directory (for Claude Code, `.claude/skills/`) to use it. This repo's own rules for agents are in
-[AGENTS.md](https://github.com/evocaslab/routes/blob/main/AGENTS.md). The goals the library serves are in
-[docs/user-stories.md](https://github.com/evocaslab/routes/blob/main/docs/user-stories.md); the name and voice are in
-[BRAND.md](https://github.com/evocaslab/routes/blob/main/BRAND.md).
+[AGENTS.md](AGENTS.md). The goals the library serves are in
+[docs/user-stories.md](docs/user-stories.md); the name and voice are in
+[BRAND.md](BRAND.md).
 
 ## Upgrading
 
 1. Change the version in your `Cargo.toml` or `package.json` and update the lockfile.
-2. Read [CHANGELOG.md](https://github.com/evocaslab/routes/blob/main/CHANGELOG.md) between the two versions, the **Migration** lines first.
+2. Read [CHANGELOG.md](CHANGELOG.md) between the two versions, the **Migration** lines first.
 3. Run your tests; if they fail, stay on the old version and open an issue.
 
 A fix needed in the library is a branch here and a new patch release, never a `[patch]` in the consumer.
@@ -245,11 +245,11 @@ A fix needed in the library is a branch here and a new patch release, never a `[
 ## License
 
 Code, schemas and examples: `MIT OR Apache-2.0`, at your option:
-[LICENSE](https://github.com/evocaslab/routes/blob/main/LICENSE). Documentation: CC BY 4.0. The name and logo are not
-licensed; see [TRADEMARKS.md](https://github.com/evocaslab/routes/blob/main/TRADEMARKS.md). Which file has which
-licence: [REUSE.toml](https://github.com/evocaslab/routes/blob/main/REUSE.toml). Contributions:
-[CONTRIBUTING.md](https://github.com/evocaslab/routes/blob/main/CONTRIBUTING.md). Report a vulnerability as
-[SECURITY.md](https://github.com/evocaslab/routes/blob/main/SECURITY.md) says.
+[LICENSE](LICENSE). Documentation: CC BY 4.0. The name and logo are not
+licensed; see [TRADEMARKS.md](TRADEMARKS.md). Which file has which
+licence: [REUSE.toml](REUSE.toml). Contributions:
+[CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability as
+[SECURITY.md](SECURITY.md) says.
 
 ## Develop
 
