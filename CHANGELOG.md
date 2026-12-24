@@ -6,6 +6,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added: logo
+
+- A logo (a letter mark in the family colours), favicon and icon files, built from `brand/brand.yaml`.
+
 ### Added
 
 - `OriginSet::drift` (`OriginDrift`) and `OriginSet::urls`: compare configured public addresses against DNS record or
