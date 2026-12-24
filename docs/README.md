@@ -2,7 +2,8 @@
 
 | Where | What |
 | --- | --- |
-| [backlog/](backlog/README.md) | where open work is tracked |
+| [guide.md](guide.md) | detailed use of the library |
+| [backlog/](backlog/README.md) | open work: GitHub issues and HQ's backlog, no item files here |
 | [CHORES.md](CHORES.md) | recurring work: git cleanup, backlog review, upgrades (`just docs-chores`) |
 | [runbook.md](runbook.md) | how to run, check and restart a service (stub) |
 | [incidents/](incidents/README.md) | post-incident notes |

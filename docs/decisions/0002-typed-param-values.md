@@ -1,5 +1,5 @@
 ---
-id: "0002"
+id: 0002-typed-param-values
 status: proposed
 date: 2026-12-20
 reopen_when: A consumer app needs typed path parameters (int, uuid) in routes and selects Option A or Option B.
@@ -18,6 +18,16 @@ Some consumers want parameter value types such as `int` and `uuid` so that:
 - `Table::probes` can pick a valid sample value per parameter type without custom per-route configuration.
 
 However, `Route::path` is currently shared verbatim with `axum` 0.8 (`Router::route(routes::template!(...), ...)`) and `utoipa` / OpenAPI (`#[utoipa::path(path = routes::template!(...), ...)]`, `Table::drift`, `Table::snapshot`, `Route::path_under`). Neither `axum` (`matchit`) nor OpenAPI path templates accept `{id:int}` or `{id:uuid}` syntax.
+
+## Considered options
+
+| Option | Fits the drivers | Cost | Hard to undo |
+| --- | --- | --- | --- |
+| Keep paths untyped for now (chosen) | yes: no consumer needs types yet | values stay strings | no |
+| Option A: `{id}` in the path, types attached beside it | yes: axum and OpenAPI syntax stay valid | new metadata on `Route` and in the TypeScript export | a released API |
+| Option B: `{id:int}` in the path | partly: the type must be stripped for axum and OpenAPI | `const` stripping or a second template per route | yes: released tables use the syntax |
+
+Options A and B are described below.
 
 ## Decision
 

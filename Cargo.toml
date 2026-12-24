@@ -14,7 +14,9 @@ rust-version = "1.85"
 description = "evocaslab routes: one registry of named routes for Rust web apps, with a TypeScript twin"
 repository = "https://github.com/evocaslab/routes"
 license = "MIT OR Apache-2.0"
-readme = "README.md"
+# The copy of README.md for the registry page, with absolute links: `dossier registry --write` after a README or
+# version change (the gate fails when it is stale).
+readme = "README.registry.md"
 keywords = ["routes", "url", "registry", "axum", "openapi"]
 categories = ["web-programming"]
 # Delivery is a git tag (the org's shared-libraries practice); publishing to crates.io is the maintainer's manual step.
@@ -25,6 +27,7 @@ include = [
     "/examples",
     "/fixtures",
     "/README.md",
+    "/README.registry.md",
     "/CHANGELOG.md",
     "/LICENSE",
     "/LICENSE-APACHE",

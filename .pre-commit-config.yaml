@@ -105,12 +105,11 @@ repos:
         # Run the formatter.
 
 -   repo: https://github.com/evocaslab/dossier
-    # A story of docs/user-stories.md marked built must name tests that exist, and the Index must match.
-    rev: 6cff083cd1c38e8095ca2726ac36bb9dbaad9325 # frozen: v0.4.0
+    # The whole dossier check: parts, links, decisions, user stories, the registry README (dossier.yaml).
+    rev: 5e5e867929dd35df14f7c1c9513810d527a18dbe # frozen: v0.5.0
     hooks:
     -   id: dossier
-        name: user stories name existing tests
-        args: [stories]
+        args: []
 
 -   repo: local
     # Hooks with local scripts.
@@ -131,13 +130,6 @@ repos:
         language: python
         additional_dependencies: ["evocaslab-needs==0.1.2"]
         files: ^(needs\.yaml|README\.md)$
-        pass_filenames: false
-    -   id: backlog
-        # Backlog files: frontmatter, known status, id = file name, a title.
-        name: backlog
-        entry: uv run --script scripts/docs/backlog.py --check
-        language: system
-        files: ^docs/backlog/
         pass_filenames: false
     -   id: ommascan
         # Ommascan (formerly bulwark) static scan, public preset (Semgrep rules, osv, gitleaks history),

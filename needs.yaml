@@ -38,8 +38,6 @@ needs:
   - {kind: network, hosts: [index.crates.io, static.crates.io, registry.npmjs.org], contexts: [develop, test, release],
      level: required, why: dev-dependencies of the crate and the TypeScript package are fetched on first use,
      check: none}
-  - {kind: tool, name: tmux, contexts: [develop], level: optional, fallback: run Claude Code in a plain terminal,
-     why: hosts the Claude Code sessions (just cc-1), check: command, fix: install tmux}
   - {kind: tool, name: claude, contexts: [develop], level: optional, fallback: edit by hand without agent sessions,
      why: Claude Code is the agent that works in this repo, check: command, fix: "https://claude.com/claude-code"}
   - {kind: network, hosts: [pypi.org, files.pythonhosted.org, github.com], contexts: [develop, test, release],
