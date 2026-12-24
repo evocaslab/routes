@@ -66,7 +66,7 @@ This file holds only what is specific to this repo; it wins where the two differ
   (kind: library, in `dev-flow.toml`: released by tag `vX.Y.Z` with `just release <version>`). Its path is the Atlas model
   `docs/architecture/dev-flow/`; change it with the hooks, recipes or workflows it describes.
 - T0 commit: the `prek` commit hooks, through `hq repos-commit`. T1 push: `hq q-gate-bg` (`just q-check`), advisory. T2 landing: `hq repos-ship
-  evocaslab/routes <branch>` (runs `just q-check` on the merged tree). T3 after merge: none. T4 nightly: none.
+  evocaslab/routes <branch>` (runs `just q-check` on the merged tree). T3 after merge: none. T4 nightly: `mutants.yml` (cargo-mutants on the changed lines).
   A red T3 or T4 blocks a deploy and a release tag, never a landing.
 - A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
   never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
