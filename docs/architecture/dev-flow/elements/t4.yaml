@@ -3,4 +3,4 @@ kind: component
 name: "T4 periodic (partial)"
 tags: [tier]
 lane: Periodic
-description: "No scheduled workflow. Dependabot; chores by hand (docs/CHORES.md); just q-secrets by hand."
+description: "mutants.yml nightly: cargo-mutants on the changed Rust lines, never required. Dependabot; chores and just q-secrets by hand."
