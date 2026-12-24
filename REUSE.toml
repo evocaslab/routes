@@ -33,3 +33,9 @@ SPDX-License-Identifier = "MIT"
 path = ["brand/**", "docs/site/*.svg"]
 SPDX-FileCopyrightText = "2026 EvoCASLab"
 SPDX-License-Identifier = "LicenseRef-Brand"
+
+# The logo and what is made from it: not under the open licences (see TRADEMARKS.md).
+[[annotations]]
+path = ["docs/site/favicon.*"]
+SPDX-FileCopyrightText = "2026 EvoCASLab"
+SPDX-License-Identifier = "LicenseRef-Brand"

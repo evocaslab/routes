@@ -1,5 +1,10 @@
 # routes
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/generated/wordmark-dark.svg">
+  <img alt="routes logo" src="brand/generated/wordmark.svg" height="56">
+</picture>
+
 Named routes for Rust and TypeScript: every path is declared once and asked for by name. Docs:
 <https://docs.evocaslab.com/routes/>.
 
