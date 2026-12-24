@@ -3,4 +3,4 @@ kind: component
 name: "T2 landing gate"
 tags: [tier]
 lane: Land
-description: "just q-check on the branch merged with origin/main, plus just q-integrity, run by whoever lands. In CI (check.yml) uv's cache, cargo's build outputs and pnpm's store (keyed by ts/pnpm-lock.yaml) are cached. On a pull request autofix.yml commits what the fixer hooks, lint fixes and regeneration change, runs the gate on that commit and reports it as the required check."
+description: "just q-check on the branch merged with origin/main, plus just q-integrity, run by whoever lands. In CI (check.yml) uv's cache, cargo's build outputs and pnpm's store (keyed by ts/pnpm-lock.yaml) are cached. On a pull request autofix.yml commits what the fixer hooks, lint fixes and regeneration change, runs the gate on that commit and reports it as the required check. CI also compares the docs favicon copies with brand/generated/."
