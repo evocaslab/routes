@@ -264,8 +264,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.against:
         target = _target_copy(root, args.against, baseline_name)
         if target is not None:
+            # A renamed file keeps the line it had on the target under its new name; one without a line gets none.
             renamed = _renames(root, args.against)
-            problems += [p for p in guard(baseline, target) if not any(p.startswith(f"{new}:") for new in renamed)]
+            moved = {new: target[old] for new, old in renamed.items() if old in target}
+            kept = {name: count for name, count in target.items() if name not in renamed.values()}
+            problems += guard(baseline, kept | moved)
     if problems:
         _ = sys.stderr.write("\n".join(problems) + "\n")
         return 1
