@@ -175,6 +175,12 @@ fn only_a_marked_entry_of_the_newest_section_announces_a_change() {
         ("2) Breaking: `old` is gone.\n", true),
         ("## [2]\n\n### Breaking changes\n\n- Removed `old`.\n", true),
         ("## [2]\n### Breaking\n`old` is gone.\n", true),
+        ("## [2]\n\n### Breaking\n\n#42 removes `old`.\n", true),
+        ("## [2]\n\n### Breaking\n\n#### Routes\n\n- `old`.\n", true),
+        (
+            "## [2]\n\n```sh\n# a comment\n```\n\n- Breaking: `old`.\n",
+            true,
+        ),
         (
             "# Changelog\n\n## [2]\n\n+ Breaking: `old` is gone.\n",
             true,

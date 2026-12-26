@@ -284,16 +284,26 @@ fn breaking_entries(changelog: &str) -> Vec<String> {
     let versioned = changelog.lines().any(|line| line.starts_with("## "));
     let mut inside = !versioned;
     let mut titles = 0;
-    let mut under_breaking = false;
+    // The level of the breaking heading the lines stand under.
+    let mut under_breaking: Option<usize> = None;
+    let mut fenced = false;
     // Each entry with whether it stands under a breaking heading.
     let mut entries: Vec<(bool, String)> = vec![(false, String::new())];
     for line in changelog.lines() {
-        if line.starts_with("## ") {
+        let text = line.trim();
+        // backticks closed on the same line are inline code, not a fence
+        let backticks = text
+            .strip_prefix("```")
+            .is_some_and(|rest| !rest.trim_start_matches('`').contains('`'));
+        if backticks || text.starts_with("~~~") {
+            fenced = !fenced;
+        }
+        if !fenced && line.starts_with("## ") {
             if inside && versioned {
                 break;
             }
             inside = true;
-        } else if line.starts_with("# ") && inside {
+        } else if !fenced && line.starts_with("# ") && inside {
             titles += 1;
             if versioned || titles > 1 {
                 break;
@@ -302,16 +312,17 @@ fn breaking_entries(changelog: &str) -> Vec<String> {
         if !inside {
             continue;
         }
-        let text = line.trim();
-        if text.starts_with('#') {
-            under_breaking =
-                text.starts_with("###") && says_breaking(text.trim_start_matches('#').trim_start());
-            entries.push((under_breaking, String::new()));
+        if let Some((level, title)) = heading(text).filter(|_| !fenced) {
+            // a subsection of a breaking section stays under it
+            if under_breaking.is_none_or(|open| level <= open) {
+                under_breaking = (level >= 3 && says_breaking(title)).then_some(level);
+            }
+            entries.push((under_breaking.is_some(), String::new()));
             continue;
         }
         let item = list_item(text);
         if text.is_empty() || item.is_some() {
-            entries.push((under_breaking, String::new()));
+            entries.push((under_breaking.is_some(), String::new()));
         }
         if let Some((_, entry)) = entries.last_mut() {
             entry.push_str(item.unwrap_or(text));
@@ -323,6 +334,14 @@ fn breaking_entries(changelog: &str) -> Vec<String> {
         .filter(|(marked, entry)| *marked || says_breaking(entry))
         .map(|(_, entry)| entry)
         .collect()
+}
+
+/// The level and title of a heading line; `#42` is not one.
+fn heading(line: &str) -> Option<(usize, &str)> {
+    let rest = line.trim_start_matches('#');
+    let level = line.len() - rest.len();
+    (level > 0 && (rest.is_empty() || rest.starts_with([' ', '\t'])))
+        .then(|| (level, rest.trim_start()))
 }
 
 /// The text of a list item: `-`, `*`, `+`, `1.` or `1)`.

@@ -27,6 +27,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - TypeScript `Base.parse` no longer takes quadratic time on a base with a long run of `/` inside it.
+- Contract check: a line that starts with an issue number (`#42`), a `#` line in a code block or a subheading under
+  "Breaking" no longer hides an announced change.
+- `check_url_literals.py --against`: a renamed file keeps its old baseline line only; it no longer gets a new one.
 
 ## [0.3.0] - 2026-12-15
 

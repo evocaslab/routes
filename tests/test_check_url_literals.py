@@ -73,6 +73,28 @@ def test_lower_refuses_while_a_file_is_above_its_count(tmp_path: Path) -> None:
     assert _run(root, "--lower").returncode == 1
 
 
+def test_a_rename_moves_a_baseline_line_but_adds_none(tmp_path: Path) -> None:
+    body = "".join(f"let a{i} = {i};\n" for i in range(20))
+    root = _repo(tmp_path, {"src/old.rs": f'{body}a("/api/x");\n', "src/clean.rs": body.replace("a", "b")})
+    assert _run(root, "--lower").returncode == 0
+    commit = ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base"]
+    for cmd in (["add", "-A"], commit, ["mv", "src/old.rs", "src/new.rs"]):
+        _ = subprocess.run(["git", "-C", str(root), *cmd], check=True, capture_output=True)  # noqa: S603, S607
+    baseline = root / "scripts/quality/url-literals.baseline"
+    _ = baseline.write_text("1\tsrc/new.rs\n", encoding="utf-8")
+    assert _run(root, "--against", "HEAD").returncode == 0
+
+    # The literal moves into a renamed file that had no line: the total is unchanged, the line is new.
+    _ = subprocess.run(["git", "-C", str(root), "mv", "src/clean.rs", "src/other.rs"], check=True, capture_output=True)  # noqa: S603, S607
+    _ = (root / "src/new.rs").write_text(body, encoding="utf-8")
+    with (root / "src/other.rs").open("a", encoding="utf-8") as file:
+        _ = file.write('a("/api/x");\n')
+    _ = baseline.write_text("1\tsrc/other.rs\n", encoding="utf-8")
+    result = _run(root, "--against", "HEAD")
+    assert result.returncode == 1
+    assert "src/other.rs: baseline line is new" in result.stderr
+
+
 def test_a_template_literal_on_a_listed_prefix_counts(tmp_path: Path) -> None:
     root = _repo(
         tmp_path,
