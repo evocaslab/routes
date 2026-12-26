@@ -1,0 +1,18 @@
+# Proof run of the shared mutation workflow over all code, from this branch only. Not meant to land.
+name: mutants-proof
+
+on:
+  push:
+    branches: [claude/mutants-shared-proof]
+
+permissions: {}
+
+jobs:
+  mutants:
+    uses: evocaslab/.github/.github/workflows/rust-mutants.yml@ebbbcac8204ee2ca8dd7065ab844cd9c9d2b00aa # claude/rust-mutants-shared
+    permissions:
+      contents: read
+    with:
+      shards: 4
+      timeout-minutes: 40
+      fail-on-missed: false
