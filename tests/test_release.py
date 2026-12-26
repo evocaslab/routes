@@ -50,7 +50,8 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         stub.parent.mkdir(parents=True, exist_ok=True)
         _ = stub.write_text("#!/usr/bin/env bash\n")
         _ = stub.chmod(0o755)
-    _ = shutil.copy(SCRIPT, tmp_path / "scripts" / "release" / "release.sh")
+    for name in ("release.sh", "gate_passed.sh"):
+        _ = shutil.copy(SCRIPT.with_name(name), tmp_path / "scripts" / "release" / name)
     commit(tmp_path, "docs/changelog/README.md")
     return tmp_path
 
