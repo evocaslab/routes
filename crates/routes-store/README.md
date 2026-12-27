@@ -6,10 +6,14 @@ store its addresses does not depend on this crate.
 
 ## Install
 
+This crate is not released yet: it is not on crates.io and the tag `v0.3.0` does not hold it. Until a release does,
+depend on a commit of `main`, and take `routes` from the same commit, so there is one copy of its types. It needs
+Rust 1.94 or newer. Replace `<commit>`:
+
 ```toml
 [dependencies]
-routes = { version = "0.3.0", package = "evocaslab-routes" }
-routes-store = { version = "0.3.0", package = "evocaslab-routes-store" }
+routes = { version = "0.3.0", package = "evocaslab-routes", git = "https://github.com/evocaslab/routes", rev = "<commit>" }
+routes-store = { version = "0.3.0", package = "evocaslab-routes-store", git = "https://github.com/evocaslab/routes", rev = "<commit>" }
 ```
 
 Then copy `sql/routes_public_origin.sql` (also `routes_store::SCHEMA_SQL`) unchanged into your own migrations
