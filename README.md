@@ -19,7 +19,7 @@ The packages are [`evocaslab-routes`](https://crates.io/crates/evocaslab-routes)
 
 ```toml
 [dependencies]
-routes = { package = "evocaslab-routes", version = "0.2" }
+routes = { package = "evocaslab-routes", version = "0.3" }
 ```
 
 ```bash
