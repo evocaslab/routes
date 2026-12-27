@@ -4,7 +4,7 @@
 # Usage: scripts/release/release.sh <version> [push]
 #   <version>  e.g. 1.2.0, no "v"; must equal the version in Cargo.toml / package.json / pyproject.toml
 #   push       also push main and the tag to origin (without it the tag stays local)
-# Steps: release-check (clean main, tag free, tag = manifest), a recorded gate pass for this tree, the changelog
+# Steps: release-check (clean main, tag free, tag = manifest), a gate pass (gate_passed.sh), the changelog
 # (a CHANGELOG.md section "## [<version>]", or without that file an entry added to docs/changelog/ since the last
 # v* tag), the optional scripts/release/pre-tag.sh (checks that build or compare the package; no side effects),
 # then `git tag -a v<version>`. Tags are never moved or deleted: a bad release is superseded by the next patch.
@@ -28,7 +28,7 @@ tag="v${version}"
 
 cd "$(git rev-parse --show-toplevel)"
 scripts/release/check.sh "${tag}"
-scripts/quality/gate.sh passed
+scripts/release/gate_passed.sh
 if [[ -f CHANGELOG.md ]]; then
     if ! grep -Eq "^## \[${version//./\\.}\]" CHANGELOG.md; then
         echo "release: CHANGELOG.md has no '## [${version}]' section" >&2
