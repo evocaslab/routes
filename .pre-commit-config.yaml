@@ -144,6 +144,7 @@ repos:
         always_run: true
         pass_filenames: false
     -   id: gate-integrity-tests
+        alias: gate-tests
         # Tests of check_gate_integrity.py (just q-integrity; HQ practices/review-lenses.md, "Gate integrity").
         name: gate integrity tests
         entry: scripts/quality/test_check_gate_integrity.py
