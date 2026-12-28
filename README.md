@@ -8,6 +8,12 @@
 Named routes for Rust and TypeScript: every path is declared once and asked for by name. Docs:
 <https://docs.evocaslab.com/routes/>.
 
+<!-- dossier:readme-badges:start -->
+
+[![CI](https://github.com/evocaslab/routes/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/routes/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/routes?sort=semver&label=release)](https://github.com/evocaslab/routes/tags) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/routes/blob/HEAD/LICENSE) ![MSRV 1.85](https://img.shields.io/badge/MSRV-1.85-blue) [![Docs](https://img.shields.io/badge/docs-site-blue)](https://docs.evocaslab.com/routes/)
+
+<!-- dossier:readme-badges:end -->
+
 Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; [CHANGELOG.md](CHANGELOG.md) marks
 breaking changes with a **Migration** line. How it is built: [ARCHITECTURE.md](ARCHITECTURE.md). Why it is so:
 [decision records](docs/decisions/).
