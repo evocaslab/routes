@@ -10,7 +10,7 @@ Named routes for Rust and TypeScript: every path is declared once and asked for 
 
 <!-- dossier:readme-badges:start -->
 
-[![CI](https://github.com/evocaslab/routes/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/routes/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/release/evocaslab/routes)](https://github.com/evocaslab/routes/releases/latest) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/routes/blob/HEAD/LICENSE) ![MSRV 1.85](https://img.shields.io/badge/MSRV-1.85-blue) [![Docs](https://img.shields.io/badge/docs-site-blue)](https://docs.evocaslab.com/routes/)
+[![CI](https://github.com/evocaslab/routes/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/routes/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/routes?sort=semver&label=release)](https://github.com/evocaslab/routes/tags) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/routes/blob/HEAD/LICENSE) ![MSRV 1.85](https://img.shields.io/badge/MSRV-1.85-blue) [![Docs](https://img.shields.io/badge/docs-site-blue)](https://docs.evocaslab.com/routes/)
 
 <!-- dossier:readme-badges:end -->
 
