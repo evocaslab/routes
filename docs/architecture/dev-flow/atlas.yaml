@@ -3,6 +3,8 @@
 # Checked against the hooks on 2026-12-21 (reuse added; no tier or step changed).
 # 2026-12-24: the nightly mutation workflow (mutants.yml) added to T4.
 # 2026-12-28: each hook's tier listed in scripts/quality/hook-flow.yaml and a hook alias added; no tier or step changed.
+# 2026-12-29: msrv.yml added (advisory: each crate on its rust-version, on manifest or lockfile changes and weekly);
+# it is not a required check and no tier or step changed.
 format: atlas/0
 workspace: dev-flow
 title: "routes dev flow: tiers and release"
