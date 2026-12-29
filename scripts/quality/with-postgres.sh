@@ -26,7 +26,7 @@ pg_bindir() {
 }
 
 if ! command -v docker >/dev/null 2>&1; then
-    if ! bindir="$(pg_bindir)"; then
+    if ! bindir="$(set -e; pg_bindir)"; then
         echo "with-postgres: no ROUTES_TEST_DATABASE_URL, no docker and no Postgres server binaries;" \
             "start Docker, install postgresql or set the URL" >&2
         exit 1
