@@ -158,6 +158,9 @@ just ts-check    # TypeScript only: install, ESLint, type check (`ts-test`, `ts-
 just release 0.3.0        # on a clean main with a green gate: tag v0.3.0 (add `push` to push it)
 ```
 
+CI also builds each crate's library on its `rust-version` (`.github/workflows/msrv.yml`: when a manifest or the lockfile
+changes, and weekly).
+
 Publishing to crates.io and npm: [CONTRIBUTING.md](CONTRIBUTING.md#publishing-to-the-registries).
 
 ## Needs
