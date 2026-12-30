@@ -1,2 +1,7 @@
 # pnpm settings (the org's supply-chain-security practice): a 7-day cooldown on new releases.
 minimumReleaseAge: 10080
+# Security fixes skip the cooldown. minimatch 11.0.25 patches GHSA-p9q2-3w37-w9wr (dev dependency via eslint);
+# it needs the matching release of its own matcher. Remove both after 2027-01-02, when they are older than the cooldown.
+minimumReleaseAgeExclude:
+  - minimatch@11.0.25
+  - "@isaacs/nonrecursive-glob-match@1.1.13"
