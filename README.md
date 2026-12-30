@@ -32,6 +32,9 @@ routes = { package = "evocaslab-routes", version = "0.3" }
 pnpm add @evocaslab/routes
 ```
 
+The npm package is TypeScript source. A bundler such as Vite compiles it; plain `node` refuses TypeScript inside
+`node_modules`. To run a single file outside a bundler: `pnpm dlx tsx links.ts`.
+
 Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pin a tag, never a branch, and keep
 `version` next to it (without it `cargo-deny` reports a wildcard):
 
@@ -54,11 +57,13 @@ use routes::{Base, Method, Route, Table};
 
 const ROUTES: Table = Table::new(&[Route::new("item", Method::Get, "/api/v1/items/{id}")]);
 
-assert_eq!(ROUTES.path("item", &[("id", "a b")])?, "/api/v1/items/a%20b");
-// An app under /app/ or behind a tunnel: the prefix and origin are applied in one place.
-let base = Base::parse("https://example.com/app/")?;
-assert_eq!(ROUTES.href(&base, "item", &[("id", "1")])?, "https://example.com/app/api/v1/items/1");
-# Ok::<(), routes::RouteError>(())
+fn main() -> Result<(), routes::RouteError> {
+    assert_eq!(ROUTES.path("item", &[("id", "a b")])?, "/api/v1/items/a%20b");
+    // An app under /app/ or behind a tunnel: the prefix and origin are applied in one place.
+    let base = Base::parse("https://example.com/app/")?;
+    assert_eq!(ROUTES.href(&base, "item", &[("id", "1")])?, "https://example.com/app/api/v1/items/1");
+    Ok(())
+}
 ```
 
 `{*rest}` takes a tail that keeps its `/`. Every value is percent-encoded; a missing, unused, repeated or unknown name
@@ -67,7 +72,8 @@ table; `duplicate_names()` is for a test. `routes::with_query(&url, &[("next", "
 
 More in [examples/](examples) (`cargo run --example links`) and `cargo doc --open`.
 
-More in the [guide](docs/guide.md):
+More in the [guide](docs/guide.md). It follows `main`: `OriginSet::drift`, `OriginSet::urls` and the `routes-store`
+crate are not in 0.3.0.
 
 - [From a path back to the route](docs/guide.md#from-a-path-back-to-the-route)
 - [Who may call a route](docs/guide.md#who-may-call-a-route)
@@ -75,6 +81,16 @@ More in the [guide](docs/guide.md):
 - [Checked at compile time](docs/guide.md#checked-at-compile-time)
 - [Routers and `OpenAPI`](docs/guide.md#routers-and-openapi)
 - [Contract and drift tests](docs/guide.md#contract-and-drift-tests)
+
+## Do not use it if
+
+- Only Rust needs the paths and you use axum: `TypedPath` in [axum-extra](https://docs.rs/axum-extra) gives each path its
+  own type, checked by the compiler, with no table of names.
+- You want request and response bodies typed in the frontend too: generate a client from an OpenAPI description (for
+  example [utoipa](https://docs.rs/utoipa) with [openapi-typescript](https://openapi-ts.dev/)). That is the more usual
+  way, and it does more. `routes` covers paths, methods and parameter names, not payloads.
+- The app has a couple of fixed URLs: a constant per path is enough.
+- You need a stable API: releases are `0.x`, so a minor version may break it.
 
 ## TypeScript package
 
