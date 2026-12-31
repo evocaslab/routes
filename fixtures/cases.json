@@ -42,7 +42,7 @@
     { "base": "https://x.example.com", "url": "https://x.example.com/-/api/v1/health" },
     { "base": "https://x.example.com/app", "url": "https://x.example.com/app/-/api/v1/health" }
   ],
-  "badBases": ["", "app", "ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f"],
+  "badBases": ["", "app", "ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f", "/app\n", "/a\tb", "https://x.example\n"],
   "matching": {
     "routes": [
       { "name": "root", "method": "GET", "path": "/" },
