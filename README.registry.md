@@ -173,7 +173,8 @@ licence: [REUSE.toml](https://github.com/evocaslab/routes/blob/v0.3.0/REUSE.toml
 ## Develop
 
 ```bash
-just setup-all   # tools, hooks (needs rustup; cargo-deny, cargo-semver-checks via `cargo install --locked`)
+bash scripts/setup/setup-just.sh   # first time on a machine without `just` (needs uv)
+just setup-all   # tools, hooks (needs uv, rustup, node, pnpm, gh auth login; cargo-deny, cargo-semver-checks via `cargo install --locked`)
 just q-fast      # edit loop
 just q-check     # full gate: fmt, clippy -D warnings, doc, tests (a throwaway Postgres in Docker for routes-store), cargo-deny, TypeScript, script checks
 just ts-check    # TypeScript only: install, ESLint, type check (`ts-test`, `ts-audit`: tests, advisories)
