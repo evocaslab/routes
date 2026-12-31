@@ -3,7 +3,8 @@
 Full list of the recipes AGENTS.md points to.
 
 - `just`: list every recipe.
-- `just q-fast`: fixers, ruff checks, `ty` on changed files.
+- `just q-fast`: fixers, `cargo fmt`, `cargo clippy`, TypeScript install/lint/typecheck, and script checks (ruff,
+  type hatches, architecture, `ty` on changed files).
 - `just q-check`: full gate (fixers, ruff, type hatches, basedpyright, pytest with coverage); logs in
   `.quality/logs/`; on a clean tree it records a pass that `just q-passed` checks.
 - `just q-type-hatches` (a gate stage, `scripts/quality/check_type_hatches.py`): fails on a `cast`,

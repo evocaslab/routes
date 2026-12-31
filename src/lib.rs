@@ -478,9 +478,14 @@ impl Base {
     /// ```
     #[must_use]
     pub fn strip<'a>(&self, path: &'a str) -> Option<&'a str> {
-        let path = path.strip_prefix(self.origin.as_str()).unwrap_or(path);
-        let rest = path.strip_prefix(self.prefix.as_str())?;
-        if rest.is_empty() && !self.prefix.is_empty() {
+        let after_origin = if self.origin.is_empty() {
+            None
+        } else {
+            path.strip_prefix(self.origin.as_str())
+        };
+        let local = after_origin.unwrap_or(path);
+        let rest = local.strip_prefix(self.prefix.as_str())?;
+        if rest.is_empty() && (after_origin.is_some() || !self.prefix.is_empty()) {
             return Some("/");
         }
         rest.starts_with('/').then_some(rest)

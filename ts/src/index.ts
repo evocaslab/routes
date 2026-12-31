@@ -223,10 +223,11 @@ export class Base {
    * outside this base.
    */
   strip(path: string): string | undefined {
-    const local = path.startsWith(this.origin) ? path.slice(this.origin.length) : path;
+    const hadOrigin = this.origin !== "" && path.startsWith(this.origin);
+    const local = hadOrigin ? path.slice(this.origin.length) : path;
     if (!local.startsWith(this.prefix)) return undefined;
     const rest = local.slice(this.prefix.length);
-    if (rest === "" && this.prefix !== "") return "/";
+    if (rest === "" && (hadOrigin || this.prefix !== "")) return "/";
     return rest.startsWith("/") ? rest : undefined;
   }
 }
