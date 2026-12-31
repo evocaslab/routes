@@ -108,7 +108,13 @@
       { "base": "/app/", "path": "/other/items", "result": null },
       { "base": "https://x.example.com/app", "path": "https://x.example.com/app/items", "result": "/items" },
       { "base": "https://x.example.com/app", "path": "/app/items", "result": "/items" },
-      { "base": "https://x.example.com", "path": "https://x.example.com.evil/items", "result": null }
+      { "base": "https://x.example.com", "path": "https://x.example.com.evil/items", "result": null },
+      { "base": "https://x.example.com", "path": "https://x.example.com", "result": "/" },
+      { "base": "https://x.example.com", "path": "https://x.example.com/", "result": "/" },
+      { "base": "https://x.example.com", "path": "https://x.example.com/items", "result": "/items" },
+      { "base": "https://x.example.com", "path": "", "result": null },
+      { "base": "https://x.example.com/app", "path": "https://x.example.com/app", "result": "/" },
+      { "base": "https://x.example.com/app", "path": "https://x.example.com", "result": null }
     ]
   }
 }

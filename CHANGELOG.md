@@ -26,6 +26,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `Base::strip` (Rust) and `Base.strip` (TypeScript) now return `"/"` when stripping an origin-only base from its own
+  origin (such as `Base.parse("https://example.com").strip("https://example.com")`), matching a base with a prefix.
 - Rust `Base::parse` now refuses any whitespace or control character (such as a tab or line break) in the origin or
   prefix with `RouteError::BadBase`, matching TypeScript `Base.parse`.
 - TypeScript `Base.parse` no longer takes quadratic time on a base with a long run of `/` inside it.
