@@ -40,6 +40,10 @@ if [[ -f web/package.json ]]; then
     # A repo with a web/ app (variant vue-pwa) needs Node and pnpm for the gate.
     tool need node "install Node (fnm); the web/ app and the markdownlint hook run on it"
     tool need pnpm "corepack enable pnpm (pinned by packageManager in web/package.json)"
+elif [[ -f ts/package.json ]]; then
+    # A repo with a ts/ package needs Node and pnpm for the gate.
+    tool need node "install Node (fnm); the ts/ package and the markdownlint hook run on it"
+    tool need pnpm "install pnpm: https://pnpm.io/installation"
 else
     tool want node "needed by the markdownlint hook (fnm + Node)"
 fi
