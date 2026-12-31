@@ -127,7 +127,7 @@ git worktree add -b <type>/<short-name> .claude/worktrees/<short-name> origin/ma
 | --- | --- | --- | --- |
 | `q-` | `quality` | `quality.just` | lint, types, tests, the gate |
 | `git-` | `git` | `git.just` | branch and worktree housekeeping |
-| `dev-` | `dev` | `dev.just` | `dev-run`, `dev-build`: `n/a` stubs until the repo has an app (variants replace them) |
+| `dev-` | `dev` | `library.just` | `dev-build` (release build), `dev-run` (`n/a` stub for a library); also defines `q-semver` and `release` |
 | `docs-` | `docs` | `docs.just` | maintainer questions and actions, chores |
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
 | `cc-` | `claude` | `claude.just` | n/a stubs: Claude Code sessions are started from HQ |

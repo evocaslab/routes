@@ -5,13 +5,15 @@ Full list of the recipes AGENTS.md points to.
 - `just`: list every recipe.
 - `just q-fast`: fixers, `cargo fmt`, `cargo clippy`, TypeScript install/lint/typecheck, and script checks (ruff,
   type hatches, architecture, `ty` on changed files).
-- `just q-check`: full gate (fixers, ruff, type hatches, basedpyright, pytest with coverage); logs in
-  `.quality/logs/`; on a clean tree it records a pass that `just q-passed` checks.
+- `just q-check`: full gate (fixers, `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo test` with Postgres for
+  `routes-store`, `cargo deny check`, TypeScript install/lint/typecheck/test/audit, and script checks: ruff, type
+  hatches, architecture, basedpyright, pytest without coverage); logs in `.quality/logs/`; on a clean tree it
+  records a pass that `just q-passed` checks.
 - `just q-type-hatches` (a gate stage, `scripts/quality/check_type_hatches.py`): fails on a `cast`,
   `# type: ignore` or `# pyright: ignore` without a reason comment on its line or just above.
 - `just q-architecture` (a gate stage, `scripts/docs/check_architecture.py`): `ARCHITECTURE.md` has its review date,
   `accTitle`/`accDescr` on every diagram and only the palette's colours.
-- `just q-vocabulary` (also the prek hook `just-vocabulary`, `scripts/quality/recipe-vocabulary.py`): every core recipe in
+- The `just-vocabulary` prek hook (`scripts/quality/recipe-vocabulary.py`): every core recipe in
   `just/core-recipes.yaml` exists under its group; in a repo made from the template the shared files (`.repo-template.yaml`)
   match the template at `ref` (`--update` syncs them, never commits). Core names are never renamed or regrouped; a
   rename keeps the old name one release as an alias in `just/aliases.just` (`# remove after <date>`).
