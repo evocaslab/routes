@@ -135,7 +135,8 @@ compares each file with a committed baseline: a file above its count fails, a fi
 count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
 [docs/url-literals.example.toml](docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
 registry files and other exclusions with reasons), run `--lower` once to record the baseline, then run
-`scripts/quality/check_url_literals.py --against origin/main` as a gate stage.
+`scripts/quality/check_url_literals.py --against origin/main` as a gate stage. An exclusion that matches no tracked
+source file is named as a `skip-unused` warning, so a stale one can be removed.
 
 ## Use with AI agents
 

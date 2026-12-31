@@ -146,6 +146,21 @@ def test_an_unclosed_test_module_and_a_cfg_test_item_still_count(tmp_path: Path)
     assert "src/item.rs: 2 path literals" in stderr
 
 
+@pytest.mark.parametrize("lower", [(), ("--lower",)])
+def test_an_exclude_that_matches_no_file_is_named_without_failing(tmp_path: Path, lower: tuple[str, ...]) -> None:
+    config = f"{_CONFIG}\n[[exclude]]\npattern = '^gone/'\nreason = \"moved\"\n"
+    # A file without a counted suffix excludes nothing; a pattern two entries share is used by both.
+    config += "\n[[exclude]]\npattern = '^notes'\nreason = \"prose\"\n"
+    config += "\n[[exclude]]\npattern = 'routes'\nreason = \"the registry, again\"\n"
+    files = {"scripts/quality/url-literals.toml": config, "src/routes.rs": "", "notes.md": ""}
+    result = _run(_repo(tmp_path, files), *lower)
+    assert result.returncode == 0
+    assert result.stderr.splitlines() == [
+        "warning: exclude '^gone/' matches no tracked source file (skip-unused)",
+        "warning: exclude '^notes' matches no tracked source file (skip-unused)",
+    ]
+
+
 def test_an_empty_prefix_list_is_exit_2(tmp_path: Path) -> None:
     root = _repo(tmp_path, {"scripts/quality/url-literals.toml": 'roots = ["/api/"]\nprefixes = []\n'})
     assert _run(root).returncode == 2
