@@ -18,6 +18,8 @@ Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; 
 breaking changes with a **Migration** line. How it is built: [ARCHITECTURE.md](ARCHITECTURE.md). Why it is so:
 [decision records](docs/decisions/).
 
+Why this project exists and what to use instead: [WHY.md](WHY.md).
+
 ## Install
 
 The packages are [`evocaslab-routes`](https://crates.io/crates/evocaslab-routes) (Rust, `use routes::`) and
