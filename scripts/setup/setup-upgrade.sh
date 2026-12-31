@@ -8,5 +8,6 @@ cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 # Only a standalone uv (the install script) can update itself; a package-manager uv says so and we go on.
 uv self update || echo "uv self update unavailable; upgrade uv with the tool that installed it" >&2
 uv tool upgrade --all
-uv run prek autoupdate
+# Exclude archive/... tags (superseded branches, never releases); a release must be 7 days old, like dependencies.
+uv run prek update --cooldown-days 7 --exclude-tag 'archive/**'
 git diff --stat -- .pre-commit-config.yaml
