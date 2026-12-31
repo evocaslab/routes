@@ -395,7 +395,8 @@ def main(argv: list[str] | None = None) -> int:
         code = _ratchet(args, records)
     except (ConfigError, OSError, ValueError, subprocess.CalledProcessError) as err:
         # git's own words say more than the command line that failed
-        why = str(err.stderr).strip() if isinstance(err, subprocess.CalledProcessError) else str(err)
+        stderr: object = err.stderr if isinstance(err, subprocess.CalledProcessError) else None
+        why = str(err if stderr is None else stderr).strip()
         _ = sys.stderr.write(f"{why}\n")
         records = [Record(_CHECK, "error", _WEIGHT, 0, why)]
         code = 2
