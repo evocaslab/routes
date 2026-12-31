@@ -429,8 +429,8 @@ impl Base {
         }
     }
 
-    /// Parse `/prefix`, `/`, `https://host`, or `https://host/prefix`; a trailing `/` is dropped, a query or
-    /// fragment is refused.
+    /// Parse `/prefix`, `/`, `https://host`, or `https://host/prefix`; a trailing `/` is dropped, and a query,
+    /// fragment, whitespace or control character is refused.
     ///
     /// # Errors
     ///
@@ -451,10 +451,8 @@ impl Base {
             }
             text.split_at(scheme_len + host_len)
         };
-        if prefix.contains(['?', '#', ' '])
-            || origin.contains(['?', '#', ' '])
-            || prefix.starts_with("//")
-        {
+        let bad_char = |c: char| c.is_whitespace() || c.is_control() || matches!(c, '?' | '#');
+        if text.contains(bad_char) || prefix.starts_with("//") {
             return Err(bad());
         }
         Ok(Self {

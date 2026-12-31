@@ -204,6 +204,11 @@ fn a_bad_base_is_refused() {
         "//evil.example",
         "/a?b",
         "https://x/#f",
+        "/a b",
+        "/app\n",
+        "/a\tb",
+        "https://x.example\n",
+        "/a\0b",
     ] {
         assert!(
             matches!(Base::parse(text), Err(RouteError::BadBase(_))),
