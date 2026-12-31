@@ -14,7 +14,8 @@ and checked for router drift or unannounced route changes without coupling to a 
 - **Axum or Actix backend wanting generated TypeScript API client functions and payload types:** use `gluer`, which
   generates TypeScript or JavaScript request functions, interfaces, and enums from Rust handlers at compile time.
 - **REST API needing OpenAPI documentation and typed request/response bodies:** use `utoipa` to generate an OpenAPI
-  specification from Rust handlers together with `openapi-typescript` and `openapi-fetch` in TypeScript.
+  specification from Rust handlers together with `openapi-typescript` and `openapi-fetch` in TypeScript
+  (`openapi-typescript` says it is in maintenance mode).
 - **Rust backend and TypeScript frontend preferring RPC procedures over REST URLs:** use `rspc`, which generates
   end-to-end typed queries, mutations, and subscriptions via Specta.
 - **Laravel backend rather than Rust:** use `laravel/wayfinder` (generated TypeScript functions via Vite) or `ziggy`
@@ -24,17 +25,17 @@ and checked for router drift or unannounced route changes without coupling to a 
 
 ## Compared with
 
-| Tool | What it does better | What it does not do of this job |
-| --- | --- | --- |
-| [`axum-extra` (`TypedPath`)](https://docs.rs/axum-extra/latest/axum_extra/routing/trait.TypedPath.html) | Derives typed path structs (`#[derive(TypedPath)]`) tied to Axum handler extraction (`RouterExt`) and `Display` / `to_uri()` formatting. | Axum-only and Rust-only; no TypeScript package or export, and no shared table for drift or release checks. |
-| [`axum-named-routes`](https://github.com/Atrociously/axum-named-routes) | Wraps `axum::Router` (`NamedRouter`) so nested routes are named in one place and extracted at runtime inside handlers via `Routes`. | Axum-only and Rust-only; maps names to static `PathBuf` paths at runtime with no TypeScript twin or compile-time name checks. |
-| [`gluer`](https://github.com/nwrenger/gluer) | Generates TypeScript/JavaScript API client functions, interfaces, enums, and docstrings from Rust handlers at compile time. | Coupled to Axum and Actix; generates API client functions rather than a shared named-route URL builder for Rust and TypeScript. |
-| [`utoipa`](https://github.com/juhaku/utoipa) + [`openapi-typescript`](https://github.com/openapi-ts/openapi-typescript) | Produces an OpenAPI specification and docs UI from Rust handlers and types request parameters, bodies, and responses in TypeScript (`openapi-fetch`). | Requires OpenAPI annotations and schema generation; TypeScript callers pass path template strings (such as `client.GET("/blogposts/{post_id}")`) rather than short route names, and it is not a Rust named-route URL builder. |
-| [`rspc`](https://github.com/specta-rs/rspc) | End-to-end typed RPC procedures (queries, mutations, subscriptions) between Rust and TypeScript via Specta. | Replaces REST and page URL paths with RPC procedures, so it does not format or reverse-match arbitrary named URLs. |
-| [`laravel/wayfinder`](https://github.com/laravel/wayfinder) | Generates importable, typed TypeScript functions for backend routes and controllers, updating through a Vite plugin. | PHP and Laravel only; cannot be used with a Rust backend. |
-| [`ziggy`](https://github.com/tighten/ziggy) | Brings Laravel's named `route()` helper, `route().has()`, `route().current()`, and generated TypeScript definitions to the frontend. | PHP and Laravel only; cannot be used with a Rust backend. |
-
 Checked on 2026-12-31.
+
+| Tool | What it does better | What it does not do of this job | Pick it instead when |
+| --- | --- | --- | --- |
+| [`axum-extra` (`TypedPath`)](https://docs.rs/axum-extra/latest/axum_extra/routing/trait.TypedPath.html) | Derives typed path structs (`#[derive(TypedPath)]`) tied to Axum handlers (`RouterExt`), checked against the captures at compile time. | Axum-only and Rust-only; no TypeScript export, and no shared table for drift or release checks. | only Rust on Axum needs the paths and each can be its own type |
+| [`axum-named-routes`](https://github.com/Atrociously/axum-named-routes) | Wraps `axum::Router` (`NamedRouter`) so names are given where routes are registered and read in handlers via `Routes`. | Axum-only and Rust-only; looks names up at runtime as static `PathBuf` paths, with no TypeScript twin. | an Axum app only looks up fixed paths by name inside handlers |
+| [`gluer`](https://github.com/nwrenger/gluer) | Generates TypeScript/JavaScript API client functions, interfaces and enums from Rust handlers at compile time. | Axum and Actix only; generates API client functions rather than a shared named-route URL builder. | the frontend needs typed request functions for Axum or Actix handlers |
+| [`utoipa`](https://github.com/juhaku/utoipa) + [`openapi-typescript`](https://github.com/openapi-ts/openapi-typescript) | Produces an OpenAPI description from Rust handlers and types parameters, bodies and responses in TypeScript (`openapi-fetch`). | TypeScript callers pass path strings (such as `client.GET("/blogposts/{post_id}")`) rather than route names; `openapi-typescript` says it is in maintenance mode. | payloads must be typed, or others need an OpenAPI description |
+| [`rspc`](https://github.com/specta-rs/rspc) | End-to-end typed procedures (queries, mutations, subscriptions) between Rust and TypeScript via Specta. | Calls procedures instead of building named REST or page URLs. | the frontend can call procedures and does not need REST URLs |
+| [`laravel/wayfinder`](https://github.com/laravel/wayfinder) | Generates typed TypeScript functions for Laravel routes and controllers, through a Vite plugin. | PHP and Laravel only. | the backend is Laravel and the frontend wants importable functions |
+| [`ziggy`](https://github.com/tighten/ziggy) | Brings Laravel's `route()` helper, with `route().has()` and `route().current()`, to JavaScript. | PHP and Laravel only. | the backend is Laravel and the frontend wants `route()` by name |
 
 ## What stays out
 
