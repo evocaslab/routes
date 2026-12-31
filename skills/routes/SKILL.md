@@ -7,7 +7,7 @@ compatibility: routes 0.3 (git tag v0.3.0), Rust 1.85 or newer
 # routes
 
 routes is a small library: a table of named routes and a base (prefix and origin). The README ("Use", "TypeScript
-package") and the crate docs are the reference.
+package"), `docs/guide.md` and the crate docs are the reference.
 
 ## When to use
 
@@ -35,9 +35,9 @@ package") and the crate docs are the reference.
    `match` / `isCurrent`) after `base.strip(pathname)`; do not write a second parser.
 
 8. For the app's own public address (invite links, mail, `Origin` checks) use `PublicUrl`, `OriginSet` and
-   `Origin::of_request` (README "The public address"); never build a link from a `Host` header.
+   `Origin::of_request` (`docs/guide.md` "The public address"); never build a link from a `Host` header.
 
-9. In a server, keep the three tests of README "Contract and drift tests" (`drift`, `probes`, `unannounced`). When you
+9. In a server, keep the three tests of `docs/guide.md` "Contract and drift tests" (`drift`, `probes`, `unannounced`). When you
    remove, rename, move or close a released route, write a changelog entry that starts with "Breaking" and names it in backticks;
    do not rewrite `routes.released` to silence the test.
 
