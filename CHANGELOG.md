@@ -30,6 +30,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Contract check: a line that starts with an issue number (`#42`), a `#` line in a code block or a subheading under
   "Breaking" no longer hides an announced change.
 - `check_url_literals.py --against`: a renamed file keeps its old baseline line only; it no longer gets a new one.
+- `check_url_literals.py`: an `[[exclude]]` that matches no tracked source file is named as a `skip-unused` warning;
+  before, nothing reported it. The exit code is unchanged.
 
 ## [0.3.0] - 2026-12-15
 

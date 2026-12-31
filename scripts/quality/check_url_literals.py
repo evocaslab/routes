@@ -32,6 +32,8 @@ Config (TOML, default `scripts/quality/url-literals.toml`, see `docs/url-literal
 - `--against REF` compares the baseline with its copy at REF (the target branch): a higher total or a path the
   copy does not list fails, unless git sees a rename. A deliberate exception is a hand edit with a `Gate-change:` line.
 
+An `[[exclude]]` that matches no tracked source file is named on stderr as `skip-unused`; the exit code is the same.
+
 Exit 1 lists each problem on stderr; exit 2 is a config error.
 """
 
@@ -151,11 +153,22 @@ def _without_rust_tests(lines: list[str]) -> list[str]:
     return kept + held
 
 
+def _sources(root: Path, config: Config) -> list[str]:
+    """The tracked files with a counted suffix, sorted."""
+    return sorted(n for n in _git(root, "ls-files", "-z").stdout.split("\0") if n and n.endswith(config.suffixes))
+
+
+def unused_excludes(root: Path, config: Config) -> list[str]:
+    """The `[[exclude]]` patterns that match no tracked source file, in config order."""
+    names = _sources(root, config)
+    return [rule.pattern for rule in config.exclude if not any(rule.search(name) for name in names)]
+
+
 def counts(root: Path, config: Config) -> dict[str, int]:
     """Path literals per tracked source file, files with none left out."""
     found: dict[str, int] = {}
-    for name in sorted(n for n in _git(root, "ls-files", "-z").stdout.split("\0") if n):
-        if not name.endswith(config.suffixes) or any(rule.search(name) for rule in config.exclude):
+    for name in _sources(root, config):
+        if any(rule.search(name) for rule in config.exclude):
             continue
         path = root / name
         if not path.is_file():
@@ -248,6 +261,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     baseline_name = args.baseline or config.baseline
     baseline_path = root / baseline_name
+    for pattern in unused_excludes(root, config):
+        # A warning, not a failure: a copied config may list files the repo does not have yet.
+        _ = sys.stderr.write(f"warning: exclude '{pattern}' matches no tracked source file (skip-unused)\n")
     current = counts(root, config)
     baseline = parse_baseline(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else {}
 
