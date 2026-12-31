@@ -169,12 +169,17 @@ def _strings(value: object) -> list[str]:
 
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603 - fixed git command, no shell
+    done = subprocess.run(  # noqa: S603 - fixed git command, no shell
         ["git", "-c", "core.fsmonitor=false", "-C", str(root), *args],  # noqa: S607 - git from PATH
         capture_output=True,
         text=True,
-        check=check,
+        check=False,
     )
+    if check and done.returncode != 0:
+        # git's own words say more than the command line that failed
+        msg = done.stderr.strip() or f"git {args[0]} exited {done.returncode}"
+        raise ConfigError(msg)
+    return done
 
 
 def _without_rust_tests(lines: list[str]) -> list[str]:
@@ -393,10 +398,8 @@ def main(argv: list[str] | None = None) -> int:
     records: list[Record] = []
     try:
         code = _ratchet(args, records)
-    except (ConfigError, OSError, ValueError, subprocess.CalledProcessError) as err:
-        # git's own words say more than the command line that failed
-        stderr: object = err.stderr if isinstance(err, subprocess.CalledProcessError) else None
-        why = str(err if stderr is None else stderr).strip()
+    except (ConfigError, OSError, ValueError) as err:
+        why = str(err)
         _ = sys.stderr.write(f"{why}\n")
         records = [Record(_CHECK, "error", _WEIGHT, 0, why)]
         code = 2
