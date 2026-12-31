@@ -26,6 +26,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- Rust `Base::parse` now refuses any whitespace or control character (such as a tab or line break) in the origin or
+  prefix with `RouteError::BadBase`, matching TypeScript `Base.parse`.
 - TypeScript `Base.parse` no longer takes quadratic time on a base with a long run of `/` inside it.
 - Contract check: a line that starts with an issue number (`#42`), a `#` line in a code block or a subheading under
   "Breaking" no longer hides an announced change.
