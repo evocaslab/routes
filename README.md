@@ -136,7 +136,9 @@ count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
 [docs/url-literals.example.toml](docs/url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
 registry files and other exclusions with reasons), run `--lower` once to record the baseline, then run
 `scripts/quality/check_url_literals.py --against origin/main` as a gate stage. An exclusion that matches no tracked
-source file is named as a `skip-unused` warning, so a stale one can be removed.
+source file is named as a `skip-unused` warning, so a stale one can be removed. `--format check-result` also prints
+[`check-result/1`](https://github.com/evocaslab/ommascore/blob/main/docs/spec.md) records on stdout; the exit code is 0
+when clean, 1 on a finding and 2 when nothing could be checked.
 
 ## Use with AI agents
 

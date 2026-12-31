@@ -1,5 +1,6 @@
 """Tests for scripts/quality/check_url_literals.py (the URL-literal ratchet consumers copy)."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -169,6 +170,101 @@ def test_an_empty_prefix_list_is_exit_2(tmp_path: Path) -> None:
 def test_a_bad_config_is_exit_2(tmp_path: Path) -> None:
     root = _repo(tmp_path, {"scripts/quality/url-literals.toml": "roots = []\n"})
     assert _run(root).returncode == 2
+
+
+def _records(result: subprocess.CompletedProcess[str]) -> list[dict[str, object]]:
+    """The check-result/1 records on stdout; every line is one, with the required fields."""
+    records: list[dict[str, object]] = [json.loads(line) for line in result.stdout.splitlines()]
+    for record in records:
+        assert {"subject", "check", "outcome", "weight", "confidence", "evidence", "checker"} <= set(record)
+    return records
+
+
+def _summary(records: list[dict[str, object]]) -> list[tuple[object, object, object]]:
+    return [(r["check"], r["outcome"], r.get("part")) for r in records]
+
+
+def _file(name: str) -> dict[str, str]:
+    return {"kind": "file", "id": name}
+
+
+def test_records_of_a_clean_run_name_what_was_left_out(tmp_path: Path) -> None:
+    root = _repo(tmp_path, {"src/routes.rs": 'const A: &str = "/api/a";\n', "src/lib.rs": "let x = 1;\n"})
+    result = _run(root, "--format", "check-result")
+    assert result.returncode == 0
+    records = _records(result)
+    assert _summary(records) == [
+        ("url-literals", "pass", None),
+        ("url-literals-exclude", "info", _file("src/routes.rs")),
+    ]
+    assert records[1]["evidence"] == "excluded: the registry"
+    assert {r["subject"] for r in records} == {tmp_path.name}
+
+
+def test_records_name_each_file_off_its_count_and_an_unused_exclude(tmp_path: Path) -> None:
+    config = f"{_CONFIG}\n[[exclude]]\npattern = '^gone/'\nreason = \"moved\"\n"
+    files = {"scripts/quality/url-literals.toml": config, "src/a.rs": 'a("/api/x");\n', "src/b.rs": 'b("/-/y");\n'}
+    result = _run(_repo(tmp_path, files), "--format", "check-result")
+    assert result.returncode == 1
+    records = _records(result)
+    assert _summary(records) == [
+        ("url-literals", "fail", _file("src/a.rs")),
+        ("url-literals", "fail", _file("src/b.rs")),
+        ("url-literals-skip-unused", "warn", _file("scripts/quality/url-literals.toml")),
+    ]
+    assert "'^gone/'" in str(records[2]["evidence"])
+    assert "src/a.rs: 1 path literals" in result.stderr
+
+
+@pytest.mark.parametrize(("ref", "outcome"), [("HEAD", "pass"), ("no-such-ref", "unknown")])
+def test_records_say_whether_the_baseline_was_compared(tmp_path: Path, ref: str, outcome: str) -> None:
+    root = _repo(tmp_path, {"scripts/quality/url-literals.baseline": ""})
+    commit = ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base"]
+    _ = subprocess.run(["git", "-C", str(root), *commit], check=True, capture_output=True)  # noqa: S603, S607
+    result = _run(root, "--format", "check-result", "--against", ref)
+    assert result.returncode == 0
+    assert ("url-literals-baseline", outcome, None) in _summary(_records(result))
+
+
+def test_records_of_a_grown_baseline_fail(tmp_path: Path) -> None:
+    root = _repo(tmp_path, {"scripts/quality/url-literals.baseline": ""})
+    commit = ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base"]
+    _ = subprocess.run(["git", "-C", str(root), *commit], check=True, capture_output=True)  # noqa: S603, S607
+    _ = (root / "scripts/quality/url-literals.baseline").write_text("1\tsrc/a.rs\n", encoding="utf-8")
+    result = _run(root, "--format", "check-result", "--against", "HEAD")
+    assert result.returncode == 1
+    assert ("url-literals-baseline", "fail", None) in _summary(_records(result))
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"scripts/quality/url-literals.toml": "roots = []\n"},
+        {"scripts/quality/url-literals.toml": 'roots = ["/api/"]\n[[exclude]]\npattern = "("\nreason = "r"\n'},
+        {"scripts/quality/url-literals.baseline": "many\tsrc/a.rs\n"},
+    ],
+)
+def test_a_run_that_cannot_check_is_exit_2_with_an_error_record(tmp_path: Path, files: dict[str, str]) -> None:
+    result = _run(_repo(tmp_path, files), "--format", "check-result")
+    assert result.returncode == 2
+    records = _records(result)
+    assert [(r["check"], r["outcome"], r["confidence"]) for r in records] == [("url-literals", "error", 0)]
+    assert "Traceback" not in result.stderr
+
+
+def test_a_folder_that_is_no_git_repo_is_exit_2(tmp_path: Path) -> None:
+    config = tmp_path / "scripts" / "quality" / "url-literals.toml"
+    config.parent.mkdir(parents=True)
+    _ = config.write_text(_CONFIG, encoding="utf-8")
+    result = _run(tmp_path, "--format", "check-result")
+    assert result.returncode == 2
+    assert [r["outcome"] for r in _records(result)] == ["error"]
+
+
+def test_lower_writes_no_records(tmp_path: Path) -> None:
+    root = _repo(tmp_path, {"src/a.rs": 'a("/api/x");\n'})
+    assert _run(root, "--lower", "--format", "check-result").returncode == 2
+    assert not (root / "scripts/quality/url-literals.baseline").exists()
 
 
 @pytest.mark.parametrize("flag", ["--help"])
