@@ -105,7 +105,24 @@ describe("Base", () => {
   }, 1000);
 
   it("refuses a bad base", () => {
-    for (const text of ["", "app","ftp://x", "https://", "//evil.example", "/a?b", "https://x/#f"]) {
+    for (const text of [
+      "",
+      "app",
+      "ftp://x",
+      "https://",
+      "//evil.example",
+      "/a?b",
+      "https://x/#f",
+      "/a b",
+      "/app\n",
+      "/a\tb",
+      "https://x.example\n",
+      "/a\u0000b",
+      "https://x.example\u0000",
+      "https://x\u001f.example/app",
+      "/a\u007fb",
+      "/a\u0085b",
+    ]) {
       expect(kindOf(() => Base.parse(text)), text).toBe("bad-base");
     }
   });

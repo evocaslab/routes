@@ -17,7 +17,8 @@ package"), `docs/guide.md` and the crate docs are the reference.
 
 ## Steps
 
-1. Add the dependency as the README "Install" section shows: a git `tag`, never a branch.
+1. Add the dependency as the README "Install" section shows (`evocaslab-routes` from crates.io, `@evocaslab/routes`
+   from npm); to depend on the git repository instead, pin a `tag`, never a branch (`docs/guide.md` "Install notes").
 2. Declare each route once: `Route::new("item", Method::Get, "/api/v1/items/{id}")` in one `Table`; `{*rest}` takes a
    tail that keeps its `/`.
 3. Build a path with `routes::path!(TABLE, "item", id = value)`, a full link with
