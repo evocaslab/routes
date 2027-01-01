@@ -2,6 +2,28 @@
 
 Detailed use of routes; start with the [README](../README.md).
 
+It follows `main`: `OriginSet::drift`, `OriginSet::urls` and the `routes-store` crate are not in 0.3.0.
+
+## Install notes
+
+The npm package is TypeScript source. A bundler such as Vite compiles it; plain `node` refuses TypeScript inside
+`node_modules`. To run a single file outside a bundler: `pnpm dlx tsx links.ts`.
+
+Each release is also a git tag `vX.Y.Z`; to depend on the repository instead, pin a tag, never a branch, and keep
+`version` next to it (without it `cargo-deny` reports a wildcard):
+
+```toml
+routes = { package = "evocaslab-routes", version = "0.3", git = "https://github.com/evocaslab/routes", tag = "v0.3.0" }
+```
+
+## Declaring routes
+
+`{*rest}` takes a tail that keeps its `/`. Every value is percent-encoded; a missing, unused, repeated or unknown name
+is a `RouteError`, never a panic, and so is a path that would hold a `.` or `..` segment. `Table::routes()` lists the
+table; `duplicate_names()` is for a test. `routes::with_query(&url, &[("next", "/a?b=1")])` appends an encoded query.
+
+More in [examples/](../examples) (`cargo run --example links`) and `cargo doc --open`.
+
 ## From a path back to the route
 
 ```rust
@@ -124,3 +146,59 @@ route in backticks and starts with "Breaking", or stands under a "Breaking" head
 Redirect URIs and email links come from the same list: `set.links("/auth/callback")` is the callback on every address of
 an `OriginSet`, main first, and `set.main()` makes the link for an email. `set.drift(entries)` compares the configured
 addresses with DNS record or tunnel hostnames (`OriginDrift::missing` and `OriginDrift::unused`).
+
+## TypeScript package
+
+`ts/` (`@evocaslab/routes`) has the same registry shape for Vue/Vite web apps, with the same encoding rules (the tests
+pin the same expected strings):
+
+```ts
+import { Table, createApiUrl } from "@evocaslab/routes";
+
+const table = new Table([{ name: "item", method: "GET", path: "/api/v1/items/{id}" }]);
+const apiUrl = createApiUrl(table, import.meta.env.BASE_URL); // "/app/" or "https://host/app"
+apiUrl("item", { id: "a b" }); // "/app/api/v1/items/a%20b"
+```
+
+A wrong name or parameter set, or a `.` or `..` segment, throws `RouteError`. For a table written inline in
+`new Table([...])` or declared `as const`, the type checker refuses them too:
+
+```ts
+apiUrl("itme", { id: 1 });
+// error TS2345: Argument of type '"itme"' is not assignable to parameter of type '"item"'.
+apiUrl("item", { idd: 1 });
+// error TS2353: Object literal may only specify known properties, and 'idd' does not exist in type ...
+```
+
+A table typed `readonly Route[]` (or `Table` without a type argument) takes any string. `withQuery(url, params)`
+appends an encoded query.
+
+One table for both languages: `ROUTES.to_typescript()` in Rust returns a module `export const ROUTES = [...] as const`;
+write it to a file in the web app, keep it current with a test that compares the file with the call, and pass it to
+`new Table(ROUTES)`. `ROUTES.to_typescript_where(|route| ...)` leaves routes out, so internal ones do not ship to the
+browser; it is not authorization, the server still protects every route. `to_typescript_as("ADMIN_ROUTES", |_| true)`
+names the constant of a second table. The file is not formatted to any formatter's settings: list it in
+`.prettierignore` (or its like), or the comparison fails after a format. The shared cases both test suites run are in
+[fixtures/](../fixtures). `just q-check` runs the TypeScript lint, type check,
+tests and `pnpm audit` (needs Node and pnpm).
+
+## URL-literal ratchet
+
+`scripts/quality/check_url_literals.py` counts quoted path literals (`"/api/..."`, `"https://..."` when the schemes
+are among the `roots`, and `` `${API}...` `` for the `prefixes` you list) outside the registry files and Rust `#[cfg(test)]` modules, and
+compares each file with a committed baseline: a file above its count fails, a file below it needs `--lower`, so the
+count only goes down. Copy the script into a consumer's `scripts/quality/`, copy
+[url-literals.example.toml](url-literals.example.toml) to `scripts/quality/url-literals.toml` (roots,
+registry files and other exclusions with reasons), run `--lower` once to record the baseline, then run
+`scripts/quality/check_url_literals.py --against origin/main` as a gate stage. An exclusion that matches no tracked
+source file is named as a `skip-unused` warning, so a stale one can be removed. `--format check-result` also prints
+[`check-result/1`](https://github.com/evocaslab/ommascore/blob/main/docs/spec.md) records on stdout; the exit code is 0
+when clean, 1 on a finding and 2 when nothing could be checked.
+
+## Upgrading
+
+1. Change the version in your `Cargo.toml` or `package.json` and update the lockfile.
+2. Read [CHANGELOG.md](../CHANGELOG.md) between the two versions, the **Migration** lines first.
+3. Run your tests; if they fail, stay on the old version and open an issue.
+
+A fix needed in the library is a branch here and a new patch release, never a `[patch]` in the consumer.
