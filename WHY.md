@@ -5,6 +5,12 @@ services—especially those paired with a TypeScript frontend—who want every p
 percent-encoding and a shared mount prefix or public origin, matched back from a path, exported from Rust to TypeScript,
 and checked for router drift or unannounced route changes without coupling to a web framework or an API schema stack.
 
+## In plain words
+
+Web apps often repeat the same URL paths in both the Rust server and the TypeScript frontend, so changing a path in one place can silently break links or API calls in the other. **routes** acts like one shared phonebook: you declare every address once in a single table, and both the server and the web app ask for links by name instead of typing raw URL strings. The Rust table can also export the matching TypeScript module, so both sides stay in sync. Use it when you run a Rust web service with a TypeScript frontend or want checked links across your app; skip it for a small script or static page with only a couple of fixed URLs.
+
+For example, instead of writing `"/api/v1/items/" + id` in several places, you register `"item"` once as `"/api/v1/items/{id}"` and ask for `"item"` with `id = 7` to get `"/api/v1/items/7"` in both Rust and TypeScript.
+
 ## When not to use it
 
 - **Rust-only Axum app wanting typed path structs:** use `TypedPath` in `axum-extra`, which binds each path template
@@ -15,7 +21,8 @@ and checked for router drift or unannounced route changes without coupling to a 
   generates TypeScript or JavaScript request functions, interfaces, and enums from Rust handlers at compile time.
 - **REST API needing OpenAPI documentation and typed request/response bodies:** use `utoipa` to generate an OpenAPI
   specification from Rust handlers together with `openapi-typescript` and `openapi-fetch` in TypeScript
-  (`openapi-typescript` says it is in maintenance mode).
+  (`openapi-typescript` says it is in maintenance mode). That is the more usual way, and it does more: `routes` covers
+  paths, methods and parameter names, not payloads.
 - **Rust backend and TypeScript frontend preferring RPC procedures over REST URLs:** use `rspc`, which generates
   end-to-end typed queries, mutations, and subscriptions via Specta.
 - **Laravel backend rather than Rust:** use `laravel/wayfinder` (generated TypeScript functions via Vite) or `ziggy`

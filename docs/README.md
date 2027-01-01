@@ -3,6 +3,8 @@
 | Where | What |
 | --- | --- |
 | [guide.md](guide.md) | detailed use of the library |
+| [needs.md](needs.md) | what to install to work on the repo (generated) |
+| [user-stories.md](user-stories.md) | the goals the library serves |
 | [backlog/](backlog/README.md) | open work: GitHub issues and HQ's backlog, no item files here |
 | [CHORES.md](CHORES.md) | recurring work: git cleanup, backlog review, upgrades (`just docs-chores`) |
 | [runbook.md](runbook.md) | how to run, check and restart a service (stub) |
