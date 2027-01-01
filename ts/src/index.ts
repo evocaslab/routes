@@ -196,17 +196,21 @@ export class Base {
   /** No origin, no prefix. */
   static readonly root = new Base("", "");
 
-  /** Parse `/prefix`, `/`, `https://host` or `https://host/prefix`; a trailing `/` is dropped. */
+  /**
+   * Parse `/prefix`, `/`, `https://host` or `https://host/prefix`; a trailing `/` is dropped, and a query, fragment,
+   * whitespace or control character is refused.
+   */
   static parse(text: string): Base {
+    if (/[?#\s\p{Cc}]/u.test(text)) throw new RouteError("bad-base", text);
     let origin = "";
     let prefix = text;
     if (!text.startsWith("/")) {
-      const match = /^https?:\/\/[^/?#\s]+/.exec(text);
+      const match = /^https?:\/\/[^/]+/.exec(text);
       if (match === null) throw new RouteError("bad-base", text);
       origin = match[0];
       prefix = text.slice(origin.length);
     }
-    if (/[?#\s]/.test(prefix) || prefix.startsWith("//")) throw new RouteError("bad-base", text);
+    if (prefix.startsWith("//")) throw new RouteError("bad-base", text);
     // A loop, not `/\/+$/`: that pattern takes quadratic time on a long run of `/` that does not end the string.
     let end = prefix.length;
     while (prefix[end - 1] === "/") end -= 1;
