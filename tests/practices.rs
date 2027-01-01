@@ -89,6 +89,10 @@ fn wrong_input_is_an_error_not_a_panic() {
         Route::new("x", Method::Get, "/a/{}").build(&[]),
         Err(RouteError::BadTemplate(_))
     ));
+    assert!(matches!(
+        Route::new("x", Method::Get, "/a}/{id}").build(&[("id", "1")]),
+        Err(RouteError::BadTemplate(_))
+    ));
 }
 
 #[test]

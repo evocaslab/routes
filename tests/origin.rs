@@ -72,6 +72,8 @@ fn a_bad_address_is_refused() {
         "https://app.example.org/%2e",
         "https://[]",
         "https://[::1]x",
+        "https://[::1",
+        "https://[::1:8080",
         "https://::1",
         "https://127.1",
         "https://0x7f.0.0.1",
