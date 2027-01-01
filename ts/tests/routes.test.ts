@@ -145,3 +145,13 @@ describe("Table and apiUrl", () => {
     expect(createApiUrl(table, "")("health")).toBe("/-/api/v1/health");
   });
 });
+
+describe("match", () => {
+  it("never matches a malformed template with an empty or nested placeholder", () => {
+    const malformed = new Table([
+      { name: "empty", method: "GET", path: "/items/{}" },
+      { name: "nested", method: "GET", path: "/items/{a{b}" },
+    ]);
+    expect(malformed.match("/items/abc")).toBeUndefined();
+  });
+});
