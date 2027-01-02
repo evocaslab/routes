@@ -5,6 +5,8 @@
 # 2026-12-28: each hook's tier listed in scripts/quality/hook-flow.yaml and a hook alias added; no tier or step changed.
 # 2026-12-29: msrv.yml added (advisory: each crate on its rust-version, on manifest or lockfile changes and weekly);
 # it is not a required check and no tier or step changed.
+# 2027-01-02: THROWAWAY PROOF BRANCH, never landed: check.yml runs the tests with three input guards removed before
+# its dev-flow step (B-270101-desk-untested-bad-input); no tier changed on main.
 format: atlas/0
 workspace: dev-flow
 title: "routes dev flow: tiers and release"
