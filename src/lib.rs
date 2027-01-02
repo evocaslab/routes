@@ -251,9 +251,6 @@ impl Route {
         let mut used = vec![false; params.len()];
         let mut rest = self.path;
         while let Some(open) = rest.find('{') {
-            if rest[..open].contains('}') {
-                return Err(bad());
-            }
             out.push_str(&rest[..open]);
             let after = &rest[open + 1..];
             let close = after.find('}').ok_or_else(bad)?;

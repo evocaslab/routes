@@ -439,7 +439,7 @@ fn split(text: &str, http: Http) -> Result<(Origin, &str), OriginError> {
 fn host_and_port(authority: &str) -> Result<(String, Option<u16>), OriginError> {
     let bad = OriginError::Malformed;
     let (host, port) = if let Some(bracketed) = authority.strip_prefix('[') {
-        let (address, after) = bracketed.split_once(']').ok_or(bad)?;
+        let (address, after) = bracketed.split_once(']').unwrap_or((bracketed, ""));
         let address: Ipv6Addr = address.parse().map_err(|_| bad)?;
         let port = if after.is_empty() {
             None

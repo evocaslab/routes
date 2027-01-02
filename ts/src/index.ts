@@ -128,7 +128,6 @@ function split(template: string, open: number): Placeholder | undefined {
   const token = template.slice(open + 1, close);
   const keepSlash = token.startsWith("*");
   const name = keepSlash ? token.slice(1) : token;
-  if (name === "" || name.includes("{")) return undefined;
   return { literal, name, keepSlash, tail: template.slice(close + 1) };
 }
 

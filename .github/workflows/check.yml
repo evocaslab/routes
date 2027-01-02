@@ -72,6 +72,12 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install the script tooling
         run: uv sync --all-groups --locked
+      # Throwaway proof branch only (B-270101-desk-untested-bad-input): every test runs, so one red one hides none.
+      - name: "Proof: Rust tests with the guards removed"
+        run: cargo test --all-features --locked --no-fail-fast --test origin --test practices
+      - name: "Proof: TypeScript tests with the guard removed"
+        if: always()
+        run: just ts-install ts-test
       - name: Run the gate
         run: just q-check
       # Fixers must not change anything in CI: a diff means someone skipped the hooks.
